@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf7f2"/>
+      <stop offset="100%" stop-color="#efe6d8"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c4e36"/>
+      <stop offset="45%" stop-color="#a26c4f"/>
+      <stop offset="100%" stop-color="#5d3825"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c39273"/>
+      <stop offset="100%" stop-color="#7c4e36"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#bg1)"/>
+  <!-- Soft warm sun circle -->
+  <circle cx="240" cy="145" r="105" fill="#f0b45b" opacity="0.14"/>
+  <!-- Wooden base surface -->
+  <ellipse cx="240" cy="258" rx="135" ry="20" fill="#0d2931" opacity="0.12"/>
+  <rect x="132" y="242" width="216" height="16" rx="8" fill="#c7a582" stroke="#8a6848" stroke-width="1.5"/>
+  <!-- Incense sticks & graceful smoke -->
+  <line x1="232" y1="158" x2="215" y2="95" stroke="#691727" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="242" y1="158" x2="242" y2="88" stroke="#691727" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="252" y1="158" x2="268" y2="98" stroke="#691727" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="215" cy="95" r="3" fill="#f0b45b"/>
+  <circle cx="242" cy="88" r="3.2" fill="#f0b45b"/>
+  <circle cx="268" cy="98" r="3" fill="#f0b45b"/>
+  <path d="M242,82 C230,62 258,52 244,32 C236,22 248,14 256,10" fill="none" stroke="#8c7a6b" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M215,89 C206,72 224,62 216,46" fill="none" stroke="#8c7a6b" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+  <!-- Ceramic burner legs -->
+  <path d="M188,232 L182,246 L198,246 L202,234 Z" fill="#5d3825"/>
+  <path d="M292,232 L298,246 L282,246 L278,234 Z" fill="#5d3825"/>
+  <!-- Ceramic burner ears -->
+  <path d="M168,176 C146,176 146,210 172,210" fill="none" stroke="#7c4e36" stroke-width="8" stroke-linecap="round"/>
+  <path d="M312,176 C334,176 334,210 308,210" fill="none" stroke="#7c4e36" stroke-width="8" stroke-linecap="round"/>
+  <!-- Main ceramic pot body -->
+  <path d="M168,162 C160,218 186,240 240,240 C294,240 320,218 312,162 Z" fill="url(#ceramic)"/>
+  <!-- Subtle lotus line motif -->
+  <path d="M196,204 Q240,222 284,204" fill="none" stroke="#f0b45b" stroke-width="1.6" opacity="0.7"/>
+  <path d="M220,192 Q240,178 260,192 Q240,206 220,192 Z" fill="none" stroke="#f0b45b" stroke-width="1.5" opacity="0.8"/>
+  <!-- Top rim & white sand -->
+  <ellipse cx="240" cy="162" rx="73" ry="15" fill="url(#rim)"/>
+  <ellipse cx="240" cy="162" rx="60" ry="10" fill="#f5efe6"/>
+</svg>
