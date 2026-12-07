@@ -321,6 +321,12 @@
     activeAiTab: 'prayer',
     uploadedImgUrl: '',
     uploadedImgName: '',
+    cameraStream: null,
+    cameraActive: false,
+    measurePoints: [],
+    measuredWidthCm: 68,
+    measuredDepthCm: 42,
+    cameraDistanceCm: 70,
     lastFortune: null,
     selectedDeliverySlot: 'Giờ Thìn (07:00 - 09:00) • Giờ Đẹp',
     selectedSubReminder: 'Trước 2 ngày (Mùng 1 & Rằm)'
@@ -438,6 +444,154 @@
     div.onclick = function (e) { if (e.target === div) div.classList.add('hidden'); };
     div.innerHTML = `<div id="neple-extra-detail-box" class="bg-[#fffdf9] rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border-2 border-[#ae9984] shadow-2xl p-6"></div>`;
     document.body.appendChild(div);
+  }
+
+  function getMeasurementRecommendation(widthCm) {
+    if (widthCm < 60) {
+      return {
+        tier: 'small',
+        spaceLabel: 'Nhỏ gọn (Bàn thờ treo / Kệ studio)',
+        boxFit: 'Vừa khít 1 Hộp Đơn (33×29cm)',
+        recId: 'pack-ram-mung-1',
+        recName: 'Set Rằm & Mùng 1 Tại Gia',
+        recPrice: 119000,
+        altId: 'pack-di-chua-tinh-gon',
+        altName: 'Hộp Lễ Đi Chùa (99k)',
+        layout: 'Ưu tiên bố trí tối giản tối đa 3 nhóm vật phẩm để giữ mặt bàn thờ thoáng và an toàn.',
+        steps: [
+          'Chính giữa (lùi sát tường): Đặt 01 Lư hương gốm nhỏ gọn.',
+          'Hai bên đối xứng: Đặt cặp Nến bơ thực vật cốc chịu nhiệt chống tràn.',
+          'Phía trước trung tâm: Đặt chén trà lễ và gói gạo muối lộc bọc giấy dó.',
+          'Lưu ý an toàn: Dùng nhang trầm sạch ít khói (1-3 nén) để tránh kích hoạt báo cháy.'
+        ]
+      };
+    }
+    if (widthCm <= 95) {
+      return {
+        tier: 'medium',
+        spaceLabel: 'Tiêu chuẩn (Bàn thờ căn hộ chung cư)',
+        boxFit: 'Phù hợp Hộp Đôi Combo + Khay gỗ 28cm',
+        recId: 'combo-van-nep',
+        recName: 'Combo Vạn Nếp [1+2]',
+        recPrice: 209000,
+        altId: 'addon-khay-go',
+        altName: 'Khay Gỗ Bày Lễ (120k)',
+        layout: 'Bố trí chuẩn trục đối xứng 3 lớp gọn gàng, đạt ngưỡng Miễn phí vận chuyển toàn quốc.',
+        steps: [
+          'Hàng sau trung tâm: Đặt Lư cắm nhang Gốm Mộc Bát Tràng.',
+          'Hai bên hàng sau: Đặt đôi Nến bơ thực vật và bình hoa/lễ giấy tối giản.',
+          'Hàng trước trung tâm: Đặt Khay gỗ bày lễ (28×18cm) gồm 3 chén trà và hũ gạo muối.',
+          'Cạnh bên: Đặt Thẻ hướng dẫn kèm mã QR để mở nhanh bài Văn khấn hiện đại.'
+        ]
+      };
+    }
+    return {
+      tier: 'large',
+      spaceLabel: 'Rộng rãi (Nhà phố / Văn phòng SMEs)',
+      boxFit: 'Đủ bày Combo Trọn Tết 3 Ngày + Bộ Trà',
+      recId: 'combo-tron-tet',
+      recName: 'Combo Trọn Tết 3 Ngày',
+      recPrice: 289000,
+      altId: 'combo-doanh-nghiep-b2b',
+      altName: 'Combo Doanh Nghiệp (399k)',
+      layout: 'Không gian đủ rộng để bày trọn mâm lễ chính và bộ trà trầm thưởng thức, phù hợp đặt kèm Dịch vụ bày trí tận nơi.',
+      steps: [
+        'Hàng sau trung tâm: Đặt Lư cắm nhang Gốm Mộc Bát Tràng và bát trầm nụ xông hương.',
+        'Hai bên đối xứng: Đặt cặp Nến bơ hoa sen và lọ hoa tươi theo mùa lễ.',
+        'Hàng trước trung tâm: Đặt Khay gỗ đựng bộ trà lễ, kẹo lạc/mứt gừng và hũ gạo muối giữ lộc.',
+        'Góc phải bàn lễ: Đặt Sổ tay Cẩm nang Nếp Lễ & bộ sớ văn khấn trang nghiêm.'
+      ]
+    };
+  }
+
+  function renderMeasureResultHtml() {
+    const w = Math.round(state.measuredWidthCm);
+    const d = Math.round(state.measuredDepthCm);
+    const rec = getMeasurementRecommendation(w);
+    return `
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-[#0d2931] text-[#f0b45b] text-[11px] font-extrabold uppercase tracking-wide">Thông số đo trực tiếp</span>
+          <span class="text-xs font-semibold text-[#4A5D4E]">${rec.spaceLabel}</span>
+        </div>
+
+        <!-- 3 Live Metric Tiles -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white p-3 rounded-xl border border-[#ae9984]/40 text-center">
+            <div class="text-[11px] text-[#0d2931]/65 font-semibold">Bề ngang đo được</div>
+            <div class="text-xl font-extrabold text-[#691727] mt-0.5">${w} <span class="text-xs font-bold">cm</span></div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-[#ae9984]/40 text-center">
+            <div class="text-[11px] text-[#0d2931]/65 font-semibold">Chiều sâu ước tính</div>
+            <div class="text-xl font-extrabold text-[#0d2931] mt-0.5">${d} <span class="text-xs font-bold">cm</span></div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-[#ae9984]/40 text-center">
+            <div class="text-[11px] text-[#0d2931]/65 font-semibold">Độ vừa vặn</div>
+            <div class="text-xs font-extrabold text-[#4A5D4E] mt-1.5 leading-tight">${rec.boxFit}</div>
+          </div>
+        </div>
+
+        <!-- Clean Text Checklist for Altar Arrangement -->
+        <div class="bg-white p-4 rounded-2xl border border-[#ae9984]/40 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#0d2931]">Gợi ý thứ tự bày trí cho mặt bàn ${w}cm</div>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-[#0d2931]/90 leading-relaxed">
+            ${rec.steps.map((st, idx) => `<li class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-[#faf7f2] border border-[#ae9984]/60 text-[#691727] text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span><span>${st}</span></li>`).join('')}
+          </ul>
+        </div>
+
+        <!-- Live Recommended Product Card -->
+        <div class="bg-white p-4 rounded-2xl border-2 border-[#691727]/30 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#691727]">Đề xuất gói lễ tối ưu cho ${w}cm</span>
+              <h5 class="text-base font-extrabold text-[#0d2931] mt-0.5">${rec.recName}</h5>
+              <p class="text-xs text-[#0d2931]/75 mt-1 leading-relaxed">${rec.layout}</p>
+            </div>
+            <div class="text-lg font-extrabold text-[#a94025] shrink-0">${NepleApp.formatVND(rec.recPrice)}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#ae9984]/30">
+            <button type="button" onclick="NepleApp.buyNow('${rec.recId}')" class="px-4 py-2.5 rounded-xl bg-[#BA3820] hover:bg-[#9e2e19] text-white text-xs font-bold transition">
+              Đặt ngay ${rec.recName}
+            </button>
+            <button type="button" onclick="NepleApp.addToCart('service-bay-tri-tan-noi', false); NepleApp.openCheckoutModal();" class="px-4 py-2.5 rounded-xl bg-[#0d2931] hover:bg-[#691727] text-white text-xs font-bold transition">
+              + Dịch vụ Bày trí tận nơi (99k)
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMeasureOverlaySvg() {
+    const pts = state.measurePoints;
+    if (pts.length === 0) {
+      return `
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full">
+          <circle cx="50" cy="50" r="3" fill="none" stroke="#f0b45b" stroke-width="0.7"/>
+          <circle cx="50" cy="50" r="0.8" fill="#ffffff"/>
+        </svg>
+      `;
+    }
+    if (pts.length === 1) {
+      const p1 = pts[0];
+      return `
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full">
+          <circle cx="${p1.x}" cy="${p1.y}" r="2.2" fill="#f0b45b" stroke="#ffffff" stroke-width="0.7"/>
+        </svg>
+      `;
+    }
+    const p1 = pts[0], p2 = pts[1];
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    return `
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full">
+        <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#f0b45b" stroke-width="1.2" stroke-dasharray="2.5,1.5"/>
+        <circle cx="${p1.x}" cy="${p1.y}" r="2.2" fill="#f0b45b" stroke="#ffffff" stroke-width="0.7"/>
+        <circle cx="${p2.x}" cy="${p2.y}" r="2.2" fill="#f0b45b" stroke="#ffffff" stroke-width="0.7"/>
+      </svg>
+      <div style="left:${mx}%; top:${Math.max(12, my - 10)}%;" class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-0.5 rounded-full bg-[#f0b45b] text-[#0d2931] text-xs font-extrabold shadow-lg whitespace-nowrap">
+        ${Math.round(state.measuredWidthCm)} cm
+      </div>
+    `;
   }
 
   function buildAltarDiagramSvg(size) {
@@ -584,9 +738,9 @@
     const mount = document.getElementById('ai-assistant-mount');
     if (!mount) return;
     const tabs = [
-      { id: 'prayer', label: '1. Cá nhân hóa Văn Khấn & Giờ Đẹp' },
-      { id: 'photo', label: '2. AI Check Bàn Thờ qua Ảnh' },
-      { id: 'fortune', label: '3. Gieo Quẻ Xin Vía (Thẻ TikTok 9:16)' }
+      { id: 'prayer', label: 'Cá nhân hóa Văn Khấn & Giờ Đẹp' },
+      { id: 'photo', label: 'AI Scan Bàn Thờ qua Camera' },
+      { id: 'fortune', label: 'Gieo Quẻ Xin Vía' }
     ];
 
     let bodyHtml = '';
@@ -639,27 +793,46 @@
       `;
     } else if (state.activeAiTab === 'photo') {
       bodyHtml = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-5 space-y-4 bg-[#faf7f2] p-5 rounded-2xl border border-[#ae9984]/40">
-            <h4 class="text-base font-bold text-[#0d2931]">Tải ảnh bàn thờ / góc không gian</h4>
-            <p class="text-xs text-[#0d2931]/75">Trợ lý AI sẽ phân tích diện tích, vẽ sơ đồ bố trí lễ vật 3-5 phút và gợi ý hộp lễ kèm dịch vụ bày trí tận nơi.</p>
-            <input type="file" id="ai-photo-input" accept="image/*" onchange="NepleSeasonAI.onPhotoUpload(event)"
-              class="block w-full text-xs text-[#0d2931] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0d2931] file:text-white hover:file:bg-[#691727] cursor-pointer" />
-            ${state.uploadedImgUrl ? `<img src="${state.uploadedImgUrl}" alt="Preview" class="w-full max-h-48 object-cover rounded-xl border border-[#ae9984]" />` : ''}
-            <div>
-              <label class="block text-xs font-bold text-[#0d2931] mb-1">Ước lượng bề ngang mặt bàn thờ</label>
-              <select id="ai-altar-size" class="w-full px-3 py-2 rounded-xl bg-white border border-[#ae9984] text-sm">
-                <option value="small">Nhỏ gọn (dưới 60cm - Bàn thờ treo / Kệ nhỏ)</option>
-                <option value="medium">Trung bình (60cm - 100cm - Bàn thờ căn hộ)</option>
-                <option value="large">Rộng rãi (trên 100cm - Nhà phố / Văn phòng)</option>
-              </select>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-5 flex flex-col">
+            <!-- Full-height Borderless Camera / Upload Measure Stage -->
+            <div id="ai-measure-stage" onclick="NepleSeasonAI.onMeasureTap(event)"
+              class="relative flex-1 min-h-[380px] w-full rounded-2xl overflow-hidden bg-[#0d2931] cursor-crosshair select-none">
+              <video id="ai-camera-video" autoplay playsinline muted class="${state.cameraActive ? '' : 'hidden'} absolute inset-0 w-full h-full object-cover"></video>
+              ${(!state.cameraActive && state.uploadedImgUrl) ? `<img src="${state.uploadedImgUrl}" alt="Bàn thờ" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+              ${(!state.cameraActive && !state.uploadedImgUrl) ? `
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4">
+                  <button type="button" onclick="event.stopPropagation(); NepleSeasonAI.startCamera()" class="px-6 py-2.5 rounded-xl bg-[#f0b45b] hover:bg-[#e0a447] text-[#0d2931] text-sm font-extrabold shadow transition">
+                    Mở Camera
+                  </button>
+                  <label onclick="event.stopPropagation()" class="px-6 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer transition">
+                    Tải ảnh lên
+                    <input type="file" id="ai-photo-input-inline" accept="image/*" capture="environment" onchange="NepleSeasonAI.onPhotoUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              ` : `<div id="ai-measure-overlay">${renderMeasureOverlaySvg()}</div>`}
+              ${state.cameraActive ? `
+                <div class="absolute bottom-3 inset-x-3 flex items-center justify-center gap-2 z-10">
+                  <button type="button" onclick="event.stopPropagation(); NepleSeasonAI.captureAndScan()" class="px-4 py-2 rounded-xl bg-[#f0b45b] hover:bg-[#e0a447] text-[#0d2931] text-xs font-extrabold shadow">Chụp</button>
+                  <button type="button" onclick="event.stopPropagation(); NepleSeasonAI.resetMeasure()" class="px-3.5 py-2 rounded-xl bg-black/65 hover:bg-black/80 text-white text-xs font-bold">Đo lại</button>
+                  <button type="button" onclick="event.stopPropagation(); NepleSeasonAI.stopCamera()" class="px-3.5 py-2 rounded-xl bg-black/65 hover:bg-black/80 text-white text-xs font-bold">Tắt Cam</button>
+                </div>
+              ` : (state.uploadedImgUrl ? `
+                <div class="absolute bottom-3 inset-x-3 flex items-center justify-center gap-2 z-10">
+                  <button type="button" onclick="event.stopPropagation(); NepleSeasonAI.startCamera()" class="px-3.5 py-2 rounded-xl bg-[#f0b45b] hover:bg-[#e0a447] text-[#0d2931] text-xs font-extrabold shadow">Camera</button>
+                  <label onclick="event.stopPropagation()" class="px-3.5 py-2 rounded-xl bg-black/65 hover:bg-black/80 text-white text-xs font-bold cursor-pointer">
+                    Đổi ảnh
+                    <input type="file" id="ai-photo-input" accept="image/*" capture="environment" onchange="NepleSeasonAI.onPhotoUpload(event)" class="hidden" />
+                  </label>
+                  <button type="button" onclick="event.stopPropagation(); NepleSeasonAI.resetMeasure()" class="px-3.5 py-2 rounded-xl bg-black/65 hover:bg-black/80 text-white text-xs font-bold">Đo lại</button>
+                </div>
+              ` : '')}
             </div>
-            <button type="button" onclick="NepleSeasonAI.analyzePhoto()" class="w-full py-3 rounded-xl bg-[#0d2931] hover:bg-[#691727] text-white font-bold text-sm transition shadow">
-              Phân Tích Không Gian &amp; Vẽ Sơ Đồ Bày Trí
-            </button>
+            <div id="ai-camera-error" class="hidden mt-2 text-[11px] text-red-700 bg-red-50 border border-red-200 rounded-xl p-2"></div>
           </div>
-          <div class="lg:col-span-7 bg-[#faf7f2] p-5 rounded-2xl border border-[#ae9984]/40 min-h-[320px]" id="ai-photo-output">
-            <div class="text-sm text-[#0d2931]/75">Tải lên ảnh góc bàn thờ (hoặc chọn kích thước ước lượng) rồi nhấn <strong>Phân Tích Không Gian</strong> để Trợ lý AI vẽ sơ đồ bố trí trực quan.</div>
+          <!-- RIGHT PANEL: Always-On Live Measurements & Product Recommendation -->
+          <div class="lg:col-span-7 bg-[#faf7f2] p-5 rounded-2xl border border-[#ae9984]/40" id="ai-photo-output">
+            ${renderMeasureResultHtml()}
           </div>
         </div>
       `;
@@ -728,7 +901,104 @@
       renderSeasonTabsAndPanels();
     },
     setAiTab(id) {
+      this.stopCamera(false);
       state.activeAiTab = id;
+      renderAiAssistant();
+      if (id === 'photo' && !state.uploadedImgUrl) {
+        this.startCamera(true);
+      }
+    },
+    async startCamera(silent = false) {
+      const errEl = document.getElementById('ai-camera-error');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (!silent && errEl) {
+          errEl.textContent = 'Cần mở trang qua HTTPS để bật Camera. Bạn hãy bấm "Tải ảnh lên".';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        state.cameraStream = stream;
+        state.cameraActive = true;
+        renderAiAssistant();
+        const video = document.getElementById('ai-camera-video');
+        if (video) {
+          video.srcObject = stream;
+          await video.play().catch(() => {});
+        }
+      } catch (e) {
+        if (!silent && errEl) {
+          errEl.textContent = 'Chưa cấp quyền Camera hoặc không tìm thấy Camera. Bạn có thể bấm "Tải ảnh lên".';
+          errEl.classList.remove('hidden');
+        }
+      }
+    },
+    stopCamera(rerender = true) {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(t => t.stop());
+        state.cameraStream = null;
+      }
+      if (state.cameraActive) {
+        state.cameraActive = false;
+        if (rerender) renderAiAssistant();
+      }
+    },
+    onMeasureTap(evt) {
+      const stage = document.getElementById('ai-measure-stage');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const x = Math.max(2, Math.min(98, ((evt.clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(5, Math.min(95, ((evt.clientY - rect.top) / rect.height) * 100));
+      if (state.measurePoints.length >= 2) {
+        state.measurePoints = [{ x, y }];
+      } else {
+        state.measurePoints.push({ x, y });
+      }
+      if (state.measurePoints.length === 2) {
+        const dx = state.measurePoints[1].x - state.measurePoints[0].x;
+        const dy = state.measurePoints[1].y - state.measurePoints[0].y;
+        const distPct = Math.sqrt(dx * dx + dy * dy);
+        // Quy đổi tỷ lệ khung hình chuẩn ở khoảng cách ~70cm (100% khung ngang ~ 135cm)
+        state.measuredWidthCm = Math.max(35, Math.min(150, Math.round(distPct * 1.35)));
+        state.measuredDepthCm = Math.max(25, Math.min(75, Math.round(state.measuredWidthCm * 0.58)));
+      }
+      const ov = document.getElementById('ai-measure-overlay');
+      if (ov) ov.innerHTML = renderMeasureOverlaySvg();
+      const out = document.getElementById('ai-photo-output');
+      if (out) out.innerHTML = renderMeasureResultHtml();
+      const sl = document.querySelector('#ai-assistant-mount input[type="range"]');
+      if (sl) sl.value = Math.round(state.measuredWidthCm);
+      const sv = document.getElementById('ai-slider-val');
+      if (sv) sv.textContent = Math.round(state.measuredWidthCm) + ' cm';
+    },
+    resetMeasure() {
+      state.measurePoints = [];
+      const ov = document.getElementById('ai-measure-overlay');
+      if (ov) ov.innerHTML = renderMeasureOverlaySvg();
+    },
+    onWidthSlider(val) {
+      state.measuredWidthCm = Number(val) || 68;
+      state.measuredDepthCm = Math.max(25, Math.min(75, Math.round(state.measuredWidthCm * 0.58)));
+      const sv = document.getElementById('ai-slider-val');
+      if (sv) sv.textContent = Math.round(state.measuredWidthCm) + ' cm';
+      const out = document.getElementById('ai-photo-output');
+      if (out) out.innerHTML = renderMeasureResultHtml();
+    },
+    captureAndScan() {
+      const video = document.getElementById('ai-camera-video');
+      if (!video || !video.videoWidth) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      state.uploadedImgUrl = canvas.toDataURL('image/jpeg', 0.85);
+      state.uploadedImgName = 'Quét trực tiếp từ Camera';
+      this.stopCamera(false);
       renderAiAssistant();
     },
     onSlotChange(val) {
