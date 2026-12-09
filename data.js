@@ -238,7 +238,7 @@ const DEFAULT_PRODUCTS = [
     upsellHint: {
       addRitual: 'giao-thua',
       targetComboId: 'combo-ven-nep',
-      message: 'Thêm lễ Giao Thừa để nâng cấp lên Hộp Combo Vạn Nếp [1+2] và tiết kiệm ngay 109.000đ!'
+      message: 'Thêm lễ Giao Thừa để nâng cấp lên Hộp Combo Vạn Nếp và tiết kiệm ngay 109.000đ!'
     }
   },
   {
@@ -278,7 +278,7 @@ const DEFAULT_PRODUCTS = [
     upsellHint: {
       addRitual: 'tien-tao',
       targetComboId: 'combo-ven-nep',
-      message: 'Thêm lễ Tiễn Táo để nâng cấp lên Hộp Combo Vạn Nếp [1+2] và tiết kiệm ngay 109.000đ!'
+      message: 'Thêm lễ Tiễn Táo để nâng cấp lên Hộp Combo Vạn Nếp và tiết kiệm ngay 109.000đ!'
     }
   },
   {
@@ -318,13 +318,13 @@ const DEFAULT_PRODUCTS = [
     upsellHint: {
       addRitual: 'giao-thua',
       targetComboId: 'combo-song-xuan',
-      message: 'Thêm lễ Giao Thừa để nâng cấp lên Hộp Combo Song Xuân [2+3] và tiết kiệm ngay 109.000đ!'
+      message: 'Thêm lễ Giao Thừa để nâng cấp lên Hộp Combo Song Xuân và tiết kiệm ngay 109.000đ!'
     }
   },
   {
     id: 'combo-ven-nep',
     sku: 'NEPLE-COMBO-01',
-    name: 'Combo Vạn Nếp [1+2]',
+    name: 'Combo Vạn Nếp',
     subtitle: 'Trọn Lễ Tiễn Táo (23 Chạp) + Giao Thừa (Đêm 30)',
     tier: 'double',
     tierLabel: 'Hộp Đôi Combo 2 Ngày',
@@ -363,7 +363,7 @@ const DEFAULT_PRODUCTS = [
   {
     id: 'combo-song-xuan',
     sku: 'NEPLE-COMBO-02',
-    name: 'Combo Song Xuân [2+3]',
+    name: 'Combo Song Xuân',
     subtitle: 'Trọn Lễ Giao Thừa (Đêm 30) + Khai Xuân (Mùng 1)',
     tier: 'double',
     tierLabel: 'Hộp Đôi Combo 2 Ngày',
@@ -402,7 +402,7 @@ const DEFAULT_PRODUCTS = [
   {
     id: 'combo-mo-tet',
     sku: 'NEPLE-COMBO-03',
-    name: 'Combo Mở Tết [1+3]',
+    name: 'Combo Mở Tết',
     subtitle: 'Trọn Lễ Tiễn Táo (23 Chạp) + Khai Xuân (Mùng 1)',
     tier: 'double',
     tierLabel: 'Hộp Đôi Combo 2 Ngày',
@@ -498,7 +498,7 @@ const COMPARISON_TIERS = [
   {
     tier: 'double',
     title: 'Hộp Đôi Combo 2 Ngày',
-    subtitle: 'Vạn Nếp [1+2] • Song Xuân [2+3] • Mở Tết [1+3]',
+    subtitle: 'Vạn Nếp • Song Xuân • Mở Tết',
     badge: 'Tiết kiệm từ 109.000đ – 119.000đ',
     accentColor: '#691727',
     image: generatePackagingSVG('double', 'HỘP ĐÔI 2 NGĂN', '2 Khay Lễ Riêng Biệt • Tiện Lợi Bảo Quản', '#691727', 'TIẾT KIỆM ĐẾN 119.000đ', ['Lễ 01', 'Lễ 02']),
@@ -844,7 +844,7 @@ const DEFAULT_ORDERS = [
     shippingLabel: 'Miễn phí (0đ) — Đơn từ 200.000đ',
     total: 378000,
     items: [
-      { id: 'combo-mo-tet', name: 'Combo Mở Tết [1+3] (Tiễn Táo + Khai Xuân)', price: 189000, qty: 2 }
+      { id: 'combo-mo-tet', name: 'Combo Mở Tết (Tiễn Táo + Khai Xuân)', price: 189000, qty: 2 }
     ]
   }
 ];

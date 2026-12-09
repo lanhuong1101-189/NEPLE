@@ -308,7 +308,7 @@
     ],
     'su-nghiep': [
       { title: 'QUẺ THĂNG TIẾN • VỮNG BƯỚC', msg: 'Quý nhân phù trợ trong công việc, kế hoạch ấp ủ sắp đến ngày hái quả. Khai bút đầu xuân vào khung giờ sáng sớm rất cát lành.', packId: 'pack-khai-xuan', packName: 'Hộp Lễ Khai Xuân (129.000đ)' },
-      { title: 'QUẺ ĐỊNH TÂM • BỨT PHÁ', msg: 'Vững tay chèo giữa biến động, càng tối giản nghi thức rườm rà càng tập trung cho mục tiêu lớn.', packId: 'combo-van-nep', packName: 'Combo Vạn Nếp [1+2] (209.000đ)' }
+      { title: 'QUẺ ĐỊNH TÂM • BỨT PHÁ', msg: 'Vững tay chèo giữa biến động, càng tối giản nghi thức rườm rà càng tập trung cho mục tiêu lớn.', packId: 'combo-van-nep', packName: 'Combo Vạn Nếp (209.000đ)' }
     ],
     'tinh-duyen': [
       { title: 'QUẺ DUYÊN LÀNH • HÒA HỢP', msg: 'Nhân duyên tốt đẹp đến từ sự chân thành và bình tĩnh. Hương trầm hoa bưởi ấm áp giúp gắn kết tình cảm gia đình và lứa đôi.', packId: 'pack-trung-thu', packName: 'Set Trông Trăng Đoàn Viên (209.000đ)' },
@@ -472,7 +472,7 @@
         spaceLabel: 'Tiêu chuẩn (Bàn thờ căn hộ chung cư)',
         boxFit: 'Phù hợp Hộp Đôi Combo + Khay gỗ 28cm',
         recId: 'combo-van-nep',
-        recName: 'Combo Vạn Nếp [1+2]',
+        recName: 'Combo Vạn Nếp',
         recPrice: 209000,
         altId: 'addon-khay-go',
         altName: 'Khay Gỗ Bày Lễ (120k)',
@@ -1121,7 +1121,7 @@
         let recId = 'pack-ram-mung-1';
         let recName = 'Set Rằm & Mùng 1 (119k)';
         if (size === 'medium') {
-          layout = 'Bàn thờ căn hộ tiêu chuẩn (60-100cm): Bố trí trục đối xứng 3 lớp (Hương - Nến - Khay lễ khô). Rất phù hợp với Combo Vạn Nếp [1+2] kèm Khay gỗ bày lễ.';
+          layout = 'Bàn thờ căn hộ tiêu chuẩn (60-100cm): Bố trí trục đối xứng 3 lớp (Hương - Nến - Khay lễ khô). Rất phù hợp với Combo Vạn Nếp kèm Khay gỗ bày lễ.';
           recId = 'combo-van-nep';
           recName = 'Combo Vạn Nếp (209k)';
         } else if (size === 'large') {

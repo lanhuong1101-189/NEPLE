@@ -65,7 +65,7 @@ const NepleApp = {
         const defS = defaultStocks[p.id] || { stock: 30, imp: 40, exp: 10 };
         return {
           ...p,
-          name: (p.name || '').replace(/^Pack\s+/i, ''),
+          name: (p.name || '').replace(/^Pack\s+/i, '').replace(/\s*\[\d+\+\d+\]/g, ''),
           costPrice: p.costPrice !== undefined ? Number(p.costPrice) : (defaultCosts[p.id] || 80000),
           stockQuantity: p.stockQuantity !== undefined ? Number(p.stockQuantity) : defS.stock,
           totalImported: p.totalImported !== undefined ? Number(p.totalImported) : defS.imp,
@@ -729,43 +729,20 @@ const NepleApp = {
 
     // Render Right Live Pack Visualizer Stage
     rightMount.innerHTML = `
-      <div class="stage-animate rounded-3xl bg-[#fffdf9] border-2 ${
-        matched.tier === 'triple' ? 'border-[#f0b45b] gold-glow-card' : 'border-[#ae9984] shadow-xl'
-      } overflow-hidden">
-        <!-- Top Dark Header Bar of Live Stage -->
-        <div class="p-5 sm:p-6 ${
-          matched.tier === 'triple'
-            ? 'bg-gradient-to-r from-[#0d2931] via-[#163d48] to-[#691727]'
-            : matched.tier === 'double'
-            ? 'bg-[#0d2931]'
-            : 'bg-[#163d48]'
-        } text-[#faf7f2]">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <span class="text-[#f4ebd0] text-xs font-extrabold uppercase tracking-wide">
-              ${matched.tierLabel}
-            </span>
+      <div class="stage-animate rounded-3xl bg-[#fffdf9] shadow-[0_20px_45px_-14px_rgba(13,41,49,0.14)] overflow-hidden">
+        <!-- Minimal Editorial Header Bar of Live Stage (No dark bg, no outer border) -->
+        <div class="px-5 sm:px-6 pt-5 sm:pt-6 pb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h3 style="font-family: 'Be Vietnam Pro', sans-serif !important; font-weight: 700 !important;" class="text-2xl sm:text-3xl font-bold text-[#0d2931]">${matched.name}</h3>
+            <p class="text-xs sm:text-sm text-[#0d2931]/75 font-medium mt-1">${matched.subtitle}</p>
+          </div>
+          <div class="sm:text-right shrink-0">
+            <div class="text-2xl sm:text-3xl font-extrabold text-[#0d2931]">${this.formatVND(matched.price)}</div>
             ${
               savings > 0
-                ? `<span class="px-3 py-1 rounded-full bg-[#691727] border border-[#f0b45b] text-[#f0b45b] text-xs font-extrabold">
-                     Tiết kiệm ${this.formatVND(savings)} (-${matched.discountPercent}%)
-                   </span>`
+                ? `<div class="text-xs text-[#0d2931]/45 line-through mt-0.5">Giá mua lẻ: ${this.formatVND(matched.originalPrice)}</div>`
                 : ''
             }
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mt-1">
-            <div>
-              <h3 style="font-family: 'Be Vietnam Pro', sans-serif !important; font-weight: 700 !important;" class="text-2xl sm:text-3xl font-bold text-[#faf7f2]">${matched.name}</h3>
-              <p class="text-xs sm:text-sm text-[#f0b45b] font-medium mt-0.5">${matched.subtitle}</p>
-            </div>
-            <div class="sm:text-right">
-              <div class="text-2xl sm:text-3xl font-extrabold text-[#f0b45b]">${this.formatVND(matched.price)}</div>
-              ${
-                savings > 0
-                  ? `<div class="text-xs text-white/60 line-through">Giá mua lẻ: ${this.formatVND(matched.originalPrice)}</div>`
-                  : ''
-              }
-            </div>
           </div>
         </div>
 
@@ -794,11 +771,6 @@ const NepleApp = {
                   )
                   .join('')}
               </ul>
-              ${
-                matched.packagingSpec
-                  ? `<div class="text-[11px] text-[#0d2931]/75 pt-1"><strong>Quy cách đóng gói:</strong> ${matched.packagingSpec}</div>`
-                  : ''
-              }
             </div>
 
             <!-- Bonus Gift & Publication Tray -->
