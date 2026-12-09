@@ -622,8 +622,8 @@ const NepleApp = {
     ];
 
     leftMount.innerHTML = `
-      <div class="p-5 sm:p-6 rounded-3xl bg-[#f4efe6] border-2 border-[#ae9984] shadow-lg space-y-5">
-        <div class="pb-3 border-b border-[#ae9984]/40">
+      <div class="p-5 sm:p-6 rounded-3xl bg-[#fffdf9] shadow-[0_20px_45px_-14px_rgba(13,41,49,0.12)] space-y-5">
+        <div class="pb-1">
           <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#0d2931] block">
             Chọn gói lễ hoặc Tự tay phối set theo nhu cầu của bạn
           </span>
@@ -636,8 +636,8 @@ const NepleApp = {
               const active = rituals.includes(r.key);
               return `
               <button type="button" onclick="NepleApp.toggleRitual('${r.key}')"
-                class="ritual-chip w-full p-4 rounded-2xl border-2 text-left transition flex items-start justify-between gap-3 ${
-                  active ? 'active' : 'bg-[#fffdf9] border-[#ae9984]/60 text-[#0d2931] hover:border-[#0d2931]'
+                class="ritual-chip w-full p-4 rounded-2xl text-left transition flex items-start justify-between gap-3 ${
+                  active ? 'active' : 'bg-[#faf7f2] hover:bg-[#f2ebe0] text-[#0d2931] shadow-sm'
                 }">
                 <div class="space-y-1 min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
@@ -652,7 +652,7 @@ const NepleApp = {
                   </div>
                 </div>
                 <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${
-                  active ? 'bg-[#f0b45b] text-[#0d2931]' : 'border-2 border-[#ae9984] text-transparent'
+                  active ? 'bg-[#f0b45b] text-[#0d2931]' : 'bg-[#e6dfd3] text-transparent'
                 }">✓</span>
               </button>
             `;
@@ -661,7 +661,7 @@ const NepleApp = {
         </div>
 
         <!-- Quick Select All / Summary Card -->
-        <div class="p-4 rounded-2xl bg-[#fffdf9] border border-[#ae9984]/60 space-y-3">
+        <div class="p-4 rounded-2xl bg-[#faf7f2] space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider text-[#72826f] block">Gói lễ bạn đang chọn</span>
@@ -690,7 +690,7 @@ const NepleApp = {
             </button>
           `
               : `
-            <div class="py-2 px-3 rounded-xl bg-[#f0b45b]/25 border border-[#f0b45b] text-xs font-bold text-[#0d2931] text-center">
+            <div class="py-2 px-3 rounded-xl bg-[#f0b45b]/25 text-xs font-bold text-[#0d2931] text-center">
               Full combo: Tiết kiệm ${matched.discountPercent}%
             </div>
           `
@@ -707,7 +707,7 @@ const NepleApp = {
     if (matched.upsellHint) {
       const addKey = matched.upsellHint.addRitual;
       upsellBannerHTML = `
-        <div class="p-3.5 rounded-2xl bg-[#691727]/10 border border-[#691727]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="p-3.5 rounded-2xl bg-[#691727]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p class="text-xs sm:text-sm text-[#691727] font-semibold leading-snug">
             ${matched.upsellHint.message}
           </p>
@@ -719,7 +719,7 @@ const NepleApp = {
       `;
     } else {
       upsellBannerHTML = `
-        <div class="p-3.5 rounded-2xl bg-[#f0b45b]/25 border border-[#f0b45b]">
+        <div class="p-3.5 rounded-2xl bg-[#f0b45b]/25">
           <p class="text-xs sm:text-sm text-[#0d2931] font-semibold">
             Bạn đang chọn <strong>Hộp Quà Lớn Combo Trọn Tết (Đủ 3 Ngăn Lễ)</strong> — Tiết kiệm cao nhất <strong>${this.formatVND(savings)} (-${matched.discountPercent}%)</strong> + Tặng kèm <strong>Lư Gốm Mộc Bát Tràng</strong>!
           </p>

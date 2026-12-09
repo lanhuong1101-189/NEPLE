@@ -627,16 +627,16 @@
 
     const autoSug = getAutoSuggestedSeason();
     tabMount.innerHTML = `
-      <!-- Thanh gợi ý tối giản 1 dòng (tối ưu UI/UX nhẹ mắt) -->
-      <div class="mb-4 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-4 py-1.5 rounded-full bg-[#faf7f2] border border-[#ae9984]/50 text-xs text-[#0d2931]">
+      <!-- Thanh gợi ý tối giản 1 dòng (tối ưu UI/UX nhẹ mắt, không viền) -->
+      <div class="mb-4 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-4 py-1.5 rounded-full bg-[#faf7f2] shadow-sm text-xs text-[#0d2931]">
         <span class="w-2 h-2 rounded-full bg-[#691727] shrink-0"></span>
         <span><strong>Gợi ý dịp này:</strong> Combo Trọn Tết &amp; Hộp Lễ Đi Chùa</span>
         <button type="button" onclick="NepleSeasonAI.setSeason('${autoSug.altSeasonId}')" class="font-bold text-[#691727] hover:underline ml-1">Xem Hộp Đi Chùa →</button>
       </div>
 
-      <!-- Segmented Bar dịp lễ trên 1 hàng gọn gàng, không đánh số -->
+      <!-- Segmented Bar dịp lễ trên 1 hàng gọn gàng, không viền -->
       <div class="mb-3">
-        <div class="inline-flex flex-wrap justify-center gap-1 p-1.5 rounded-2xl bg-[#f2ebe0] border border-[#ae9984]/40">
+        <div class="inline-flex flex-wrap justify-center gap-1 p-1.5 rounded-2xl bg-[#f2ebe0] shadow-sm">
           ${SEASON_META.map(s => {
             const active = state.activeSeason === s.id;
             return `<button type="button" onclick="NepleSeasonAI.setSeason('${s.id}')"
