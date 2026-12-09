@@ -753,26 +753,6 @@ const NepleApp = {
               <img src="${matched.image}" alt="${matched.name}" class="w-full h-full ${isPhotoVisual ? 'object-cover object-center' : 'object-contain'}" />
             </div>
 
-            <!-- Detailed Checklist & Gifts in Selected SKU -->
-            <div class="p-4 rounded-2xl bg-[#faf7f2] space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#0d2931]">
-                  Danh mục vật phẩm đóng gói trong ${matched.name}:
-                </h4>
-                <span class="text-xs font-semibold text-[#72826f]">Đồ lễ khô bảo quản 6 tháng</span>
-              </div>
-              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                ${matched.items
-                  .map(
-                    item => `
-                  <li class="text-xs text-[#0d2931] bg-white p-2.5 rounded-xl leading-snug shadow-sm">
-                    ${item}
-                  </li>`
-                  )
-                  .join('')}
-              </ul>
-            </div>
-
             <!-- Bonus Gift & Publication Tray -->
             <div class="p-3.5 rounded-xl bg-[#fdf3e1] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>

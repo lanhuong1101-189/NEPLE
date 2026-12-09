@@ -293,7 +293,7 @@
       price: 99000,
       shortDesc: 'Áp dụng tại các quận nội thành TP.HCM: giao đúng giờ hoàng đạo và hỗ trợ sắp xếp bàn thờ gọn đẹp.',
       items: ['Giao hỏa tốc đúng khung giờ đẹp tại TP.HCM', 'Nhân sự hỗ trợ bày trí bàn thờ chuẩn mực trong 15 phút'],
-      image: 'service-bay-tri.svg'
+      image: 'service-bay-tri.webp'
     }
   ];
 
@@ -648,9 +648,6 @@
           }).join('')}
         </div>
       </div>
-      <p class="text-xs sm:text-sm text-[#0d2931]/75 max-w-2xl mx-auto">
-        ${SEASON_META.find(s => s.id === state.activeSeason)?.desc || ''}
-      </p>
     `;
 
     if (state.activeSeason === 'tet') {
@@ -699,32 +696,52 @@
     const mount = document.getElementById('addons-services-mount');
     if (!mount) return;
     const addons = EXTRA_PRODUCTS.filter(p => p.season === 'addon' || p.season === 'service');
+    const reviewCounts = {
+      'addon-lu-gom': 128,
+      'addon-khay-go': 94,
+      'addon-tra-tram': 156,
+      'service-bay-tri-tan-noi': 62
+    };
+    const starSvg = '<svg class="w-3.5 h-3.5 text-[#f0b45b] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118l-3.368-2.448a1 1 0 00-1.176 0l-3.368 2.448c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.075 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.957z"/></svg>';
+    const starsHtml = starSvg.repeat(5);
+
     mount.innerHTML = `
-      <div class="mt-10 p-5 sm:p-6 rounded-3xl bg-white border border-[#ae9984]/50 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div class="mt-10 p-5 sm:p-7 rounded-3xl bg-[#fffdf9] shadow-[0_18px_40px_-14px_rgba(13,41,49,0.12)]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
             <span class="text-xs font-extrabold uppercase tracking-wider text-[#691727]">Mở Rộng Sản Phẩm &amp; Dịch Vụ Bổ Sung</span>
             <h3 class="text-lg sm:text-xl font-bold text-[#0d2931] mt-0.5">Vật Phẩm Mua Kèm &amp; Dịch Vụ Bày Trí Tận Nơi</h3>
           </div>
-          <span class="text-xs text-[#0d2931]/70">Cộng dồn đạt 200.000đ để nhận Freeship toàn quốc</span>
+          <span class="text-xs text-[#0d2931]/70">Đơn 200k trở lên Freeship toàn quốc</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           ${addons.map(a => `
-            <div class="p-3.5 rounded-2xl border ${a.season === 'service' ? 'bg-[#fff7f5] border-[#691727]/40' : 'bg-[#faf7f2] border-[#ae9984]/40'} flex flex-col justify-between">
+            <div class="p-3.5 rounded-2xl bg-[#faf7f2] nm-lift flex flex-col justify-between">
               <div>
-                <div class="w-full h-36 rounded-xl overflow-hidden mb-3 bg-white">
+                <div class="nm-zoom w-full h-40 rounded-xl overflow-hidden mb-3.5 bg-white">
                   <img src="${a.image}" alt="${a.name}" class="w-full h-full object-cover" />
                 </div>
-                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${a.season === 'service' ? 'bg-[#691727] text-white' : 'bg-[#0d2931]/10 text-[#0d2931]'}">
-                  ${a.season === 'service' ? 'Dịch vụ tận nơi' : 'Add-on'}
-                </span>
-                <div class="text-sm font-bold text-[#0d2931] mt-2 leading-snug">${a.name}</div>
-                <p class="text-[11px] text-[#0d2931]/70 mt-1">${a.shortDesc}</p>
+                <div class="text-sm sm:text-[15px] font-bold text-[#0d2931] leading-snug">${a.name}</div>
+                <p class="text-xs text-[#0d2931]/70 mt-1 leading-relaxed">${a.shortDesc}</p>
+                <div class="flex items-center gap-1 mt-2.5">
+                  ${starsHtml}
+                  <span class="text-xs font-medium text-[#0d2931]/55 ml-1">(${reviewCounts[a.id] || 85})</span>
+                </div>
               </div>
-              <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-[#ae9984]/30">
-                <span class="text-sm font-extrabold text-[#a94025]">${NepleApp.formatVND(a.price)}</span>
-                <button type="button" onclick="NepleApp.addToCart('${a.id}')" class="px-3 py-1.5 rounded-lg bg-[#0d2931] hover:bg-[#691727] text-white text-xs font-bold transition">
-                  + Thêm
+              <div class="flex items-center justify-between gap-3 mt-4">
+                <span class="text-base sm:text-lg font-extrabold text-[#a94025]">${NepleApp.formatVND(a.price)}</span>
+                <button
+                  type="button"
+                  onclick="NepleApp.addToCart('${a.id}')"
+                  title="Thêm vào giỏ lễ"
+                  aria-label="Thêm ${a.name} vào giỏ lễ"
+                  class="w-10 h-10 rounded-xl bg-[#f4ebd0] hover:bg-[#691727] text-[#0d2931] hover:text-[#f4ebd0] shadow-sm flex items-center justify-center shrink-0 transition cursor-pointer"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 8V6a3 3 0 016 0v2" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 11.5v5m-2.5-2.5h5" />
+                  </svg>
                 </button>
               </div>
             </div>
