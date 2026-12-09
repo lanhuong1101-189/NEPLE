@@ -84,6 +84,8 @@ const NepleApp = {
               ? 'combo-song-xuan.jpg'
               : p.id === 'combo-mo-tet' && (!p.image || String(p.image).startsWith('data:image/svg+xml'))
               ? 'combo-mo-tet.jpg'
+              : p.id === 'combo-tron-tet' && (!p.image || String(p.image).startsWith('data:image/svg+xml') || p.image === 'hop-combo-tron-tet.jpg')
+              ? 'combo-tron-tet.webp'
               : typeof p.image === 'string' && p.image.startsWith('data:image/svg+xml')
               ? p.image.replace(/PACK%20/gi, '')
               : p.image,
