@@ -223,7 +223,7 @@ const DEFAULT_PRODUCTS = [
     packagingSpec: 'Hộp Đơn giấy mỹ thuật bồi cứng tông Kem Giấy Dó, đai quấn Xanh Cổ Vịt, chống ẩm 100%.',
     suitableFor: 'Bạn trẻ ở trọ, căn hộ studio hoặc gia đình chỉ cúng 23 tháng Chạp tại thành phố trước khi về quê.',
     shortDesc: 'Trọn bộ lễ vật khô tinh gọn, thanh sạch để tiễn Ông Công Ông Táo về trời ngày 23 tháng Chạp mà không cần tất bật chạy chợ sớm.',
-    image: generatePackagingSVG('single', 'TIỄN TÁO', 'Lễ Ông Công Ông Táo • 23 Tháng Chạp', '#0d2931', 'HỘP ĐƠN • 23 CHẠP', ['Tiễn Táo']),
+    image: 'pack-tien-tao.webp',
     items: [
       '01 Hộp nhang trầm hương sạch ít khói (20 nén, an toàn cho chung cư)',
       '01 Đôi nến bơ thực vật nguyên chất cháy êm (không khói đen)',
@@ -263,7 +263,7 @@ const DEFAULT_PRODUCTS = [
     packagingSpec: 'Hộp Đơn giấy mỹ thuật bồi cứng tông Kem Giấy Dó, đai quấn Đỏ Rượu Vang (#691727).',
     suitableFor: 'Gia đình trẻ đón khoảnh khắc Giao Thừa tại nhà riêng hoặc căn hộ chung cư.',
     shortDesc: 'Gói gọn nghi thức tiễn năm cũ, đón tân niên lúc chuyển giao đất trời với hương trầm ấm và hũ gạo muối giữ lộc đầu năm.',
-    image: generatePackagingSVG('single', 'GIAO THỪA', 'Lễ Trừ Tịch Đón Lộc • Đêm 30 Tết', '#691727', 'HỘP ĐƠN • ĐÊM 30', ['Giao Thừa']),
+    image: 'pack-giao-thua.webp',
     items: [
       '01 Hộp nhang trầm hương & 05 nụ trầm xông nhà đêm Trừ Tịch',
       '01 Đôi nến bơ hoa sen ấm áp đón giao thời',
@@ -303,7 +303,7 @@ const DEFAULT_PRODUCTS = [
     packagingSpec: 'Hộp Đơn giấy mỹ thuật bồi cứng tông Kem Giấy Dó, đai quấn Xanh Rêu Mộc (#72826f).',
     suitableFor: 'Gia đình trẻ cúng sáng Mùng 1 hoặc cúng mở hàng, khai bút đầu xuân.',
     shortDesc: 'Khởi đầu năm mới thanh lành với trà Shan Tuyết cổ thụ, hạt sen, táo đỏ và bộ bao lì xì giấy dó mang đậm hơi thở văn hóa Việt.',
-    image: generatePackagingSVG('single', 'KHAI XUÂN', 'Lễ Tân Niên Đắc Lộc • Sáng Mùng 1', '#72826f', 'HỘP ĐƠN • MÙNG 1', ['Khai Xuân']),
+    image: 'pack-khai-xuan.jpg',
     items: [
       '01 Hộp nhang trầm hương thanh khiết khởi đầu năm mới',
       '01 Đôi nến bơ thực vật sắc vàng ấm sung túc',
@@ -343,7 +343,7 @@ const DEFAULT_PRODUCTS = [
     packagingSpec: 'Hộp Đôi Cứng 2 Ngăn Độc Lập (Ngăn 01: Tiễn Táo • Ngăn 02: Giao Thừa), đóng gói phân tầng giúp lấy từng lễ dễ dàng.',
     suitableFor: 'Gia đình trẻ đón tất niên & Giao Thừa tại nhà riêng trước khi đi chúc Tết nội ngoại sáng Mùng 1.',
     shortDesc: 'Thiết kế Hộp Đôi 2 ngăn thông minh: cúng xong ngày 23 Chạp vẫn giữ nguyên vẹn ngăn lễ Giao Thừa sạch sẽ, trang trọng cho đêm 30.',
-    image: generatePackagingSVG('double', 'COMBO VẠN NẾP', 'Hộp Đôi 2 Ngăn: Tiễn Táo (23 Chạp) + Giao Thừa (Đêm 30)', '#0d2931', 'TIẾT KIỆM 109.000đ (-34%)', ['Tiễn Táo', 'Giao Thừa']),
+    image: 'combo-ven-nep.jpg',
     items: [
       'Ngăn 01 (Tiễn Táo): Nhang trầm sạch, Nến bơ, Trà Sen Cổ Thụ, Kẹo lạc & Mứt gừng, Lễ giấy 23 Chạp',
       'Ngăn 02 (Giao Thừa): Nhang trầm & Nụ trầm xông nhà, Nến sen, Trà Ô Long Hoa Bưởi, Hũ Gạo & Muối lộc, Lễ giấy 30 Tết',
@@ -382,7 +382,7 @@ const DEFAULT_PRODUCTS = [
     packagingSpec: 'Hộp Đôi Cứng 2 Ngăn Độc Lập (Ngăn 01: Giao Thừa • Ngăn 02: Khai Xuân), bọc đai Đỏ Rượu Vang mạ kim.',
     suitableFor: 'Gia đình trẻ bận rộn dịp 23 Chạp nhưng muốn chuẩn bị chu toàn cho đêm Giao Thừa và sáng Mùng 1 Tết.',
     shortDesc: 'Kết nối liền mạch nghi thức đón Giao Thừa đêm 30 và dâng trà Khai Xuân sáng Mùng 1 trong một Hộp Đôi chỉn chu.',
-    image: generatePackagingSVG('double', 'COMBO SONG XUÂN', 'Hộp Đôi 2 Ngăn: Giao Thừa (Đêm 30) + Khai Xuân (Mùng 1)', '#691727', 'TIẾT KIỆM 109.000đ (-41%)', ['Giao Thừa', 'Khai Xuân']),
+    image: 'combo-song-xuan.jpg',
     items: [
       'Ngăn 01 (Giao Thừa): Nhang trầm & Nụ trầm, Đôi nến sen, Trà Ô Long Hoa Bưởi, Hũ Gạo Muối giữ lộc',
       'Ngăn 02 (Khai Xuân): Nhang trầm thanh khiết, Nến bơ, Trà Shan Tuyết Cổ Thụ, Hạt sen sấy & Táo đỏ',
@@ -421,7 +421,7 @@ const DEFAULT_PRODUCTS = [
     packagingSpec: 'Hộp Đôi Cứng 2 Ngăn Độc Lập (Ngăn 01: Tiễn Táo • Ngăn 02: Khai Xuân), bảo quản khô ráo suốt kỳ nghỉ Tết.',
     suitableFor: 'Gia đình trẻ, vợ chồng trẻ về quê ăn Giao Thừa cùng bố mẹ: cúng Ông Táo trước khi về quê và cúng Khai Xuân khi quay lại thành phố!',
     shortDesc: 'Giải pháp "đo ni đóng giày" cho người trẻ xa quê: cúng Tiễn Táo ngày 23 trước khi khóa cửa về quê, và cúng Khai Xuân ấm cúng khi trở lại nhà.',
-    image: generatePackagingSVG('double', 'COMBO MỞ TẾT', 'Hộp Đôi 2 Ngăn: Tiễn Táo (23 Chạp) + Khai Xuân (Tân Niên)', '#0d2931', 'TIẾT KIỆM 119.000đ (-39%)', ['Tiễn Táo', 'Khai Xuân']),
+    image: 'combo-mo-tet.jpg',
     items: [
       'Ngăn 01 (Tiễn Táo): Nhang trầm ít khói, Nến bơ, Trà Sen Cổ Thụ, Kẹo lạc & Mứt gừng, Lễ giấy Ông Táo',
       'Ngăn 02 (Khai Xuân): Nhang trầm hương, Nến bơ, Trà Shan Tuyết Cổ Thụ, Hạt sen sấy & Táo đỏ',

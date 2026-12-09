@@ -1,0 +1,211 @@
+/* ==========================================================================
+   NEPLE Motion — Lightweight GPU Editorial Motion, Portal & Footer Layer
+   Transform & Opacity only (60fps, ZERO scroll lag, ZERO border frames)
+   ========================================================================== */
+
+:root {
+  --nm-dur: 760ms;
+  --nm-step: 90ms;
+  --nm-shift: 24px;
+  --nm-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. Hero Entrance & On-Image Editorial Caption */
+@keyframes nmHeroEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--nm-shift), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nmHeroMediaEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--nm-shift), 0) scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nmSpinSlow {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+.nm-spin-slow {
+  animation: nmSpinSlow 10s linear infinite;
+  transform-style: preserve-3d;
+}
+
+.nm-hero-item {
+  opacity: 0;
+  animation: nmHeroEnter var(--nm-dur) var(--nm-ease) both;
+  animation-delay: calc(var(--i, 0) * var(--nm-step));
+}
+
+.nm-hero-item.nm-hero-media {
+  animation-name: nmHeroMediaEnter;
+}
+
+.nm-hero-caption {
+  opacity: 0;
+  animation: nmHeroEnter 820ms var(--nm-ease) 480ms both;
+}
+
+/* 2. Atmospheric Cẩm Nang Portal (Lightweight, Seamless, ZERO borders) */
+.nm-portal-bg {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 18%, rgba(169, 64, 37, 0.24), transparent 68%),
+    radial-gradient(ellipse 60% 55% at 15% 80%, rgba(114, 130, 111, 0.18), transparent 70%),
+    linear-gradient(180deg, #122c33 0%, #0d2931 100%);
+}
+
+.nm-portal-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: url('neple-pattern.jpg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+.nm-portal-orb {
+  perspective: 600px;
+  background: radial-gradient(circle at 35% 30%, #fffdf9 0%, #f4ebd0 65%, #e5d4b0 100%);
+  box-shadow:
+    0 0 36px -6px rgba(244, 235, 208, 0.45),
+    inset 0 2px 10px rgba(255, 255, 255, 0.7);
+}
+
+.nm-portal-input {
+  background: rgba(9, 25, 31, 0.62);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.42);
+  transition: box-shadow 260ms ease, background-color 260ms ease;
+}
+
+.nm-portal-input:focus-within {
+  background: rgba(9, 25, 31, 0.82);
+  box-shadow: 0 0 0 1px rgba(244, 235, 208, 0.4), 0 22px 46px -12px rgba(240, 180, 91, 0.16);
+}
+
+/* 3. Luxury Watermark Footer (Seamless single cover pattern) */
+.nm-footer-wrap {
+  position: relative;
+  overflow: hidden;
+  background-color: #0d2931;
+}
+
+.nm-footer-pattern {
+  position: absolute;
+  inset: 0;
+  background-image: url('neple-pattern.jpg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+/* 4. Scroll Reveal (No fixed will-change) */
+.nm-reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--nm-shift), 0);
+  transition:
+    opacity var(--nm-dur) var(--nm-ease),
+    transform var(--nm-dur) var(--nm-ease);
+  transition-delay: calc(var(--nm-stagger-i, 0) * var(--nm-step));
+}
+
+.nm-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 5. Micro-interactions (Transform, Opacity & Soft Shadow only) */
+.nm-pill {
+  transition:
+    transform 260ms var(--nm-ease),
+    box-shadow 280ms var(--nm-ease),
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.nm-pill:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 14px 28px -10px rgba(13, 41, 49, 0.28);
+}
+
+.nm-pill .nm-arrow {
+  display: inline-block;
+  transition: transform 260ms var(--nm-ease);
+}
+
+.nm-pill:hover .nm-arrow {
+  transform: translate3d(4px, 0, 0);
+}
+
+.nm-lift {
+  transition:
+    transform 300ms var(--nm-ease),
+    box-shadow 320ms var(--nm-ease);
+}
+
+.nm-lift:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 22px 44px -12px rgba(13, 41, 49, 0.24);
+}
+
+.nm-zoom {
+  overflow: hidden;
+}
+
+.nm-zoom img {
+  transition: transform 720ms var(--nm-ease);
+}
+
+.nm-zoom:hover img {
+  transform: scale(1.035);
+}
+
+/* 6. Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .nm-hero-item,
+  .nm-hero-item.nm-hero-media,
+  .nm-hero-caption {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .nm-spin-slow {
+    animation: none;
+  }
+
+  .nm-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .nm-pill,
+  .nm-pill .nm-arrow,
+  .nm-lift,
+  .nm-zoom img {
+    transition: none;
+    transform: none;
+  }
+}

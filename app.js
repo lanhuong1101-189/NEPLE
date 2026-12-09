@@ -71,7 +71,22 @@ const NepleApp = {
           totalImported: p.totalImported !== undefined ? Number(p.totalImported) : defS.imp,
           totalExported: p.totalExported !== undefined ? Number(p.totalExported) : defS.exp,
           minAlert: p.minAlert !== undefined ? Number(p.minAlert) : 10,
-          image: typeof p.image === 'string' && p.image.startsWith('data:image/svg+xml') ? p.image.replace(/PACK%20/gi, '') : p.image,
+          image:
+            p.id === 'pack-tien-tao' && (!p.image || String(p.image).startsWith('data:image/svg+xml') || p.image === 'pack-tien-tao.jpg')
+              ? 'pack-tien-tao.webp'
+              : p.id === 'pack-giao-thua' && (!p.image || String(p.image).startsWith('data:image/svg+xml'))
+              ? 'pack-giao-thua.webp'
+              : p.id === 'pack-khai-xuan' && (!p.image || String(p.image).startsWith('data:image/svg+xml'))
+              ? 'pack-khai-xuan.jpg'
+              : p.id === 'combo-ven-nep' && (!p.image || String(p.image).startsWith('data:image/svg+xml'))
+              ? 'combo-ven-nep.jpg'
+              : p.id === 'combo-song-xuan' && (!p.image || String(p.image).startsWith('data:image/svg+xml'))
+              ? 'combo-song-xuan.jpg'
+              : p.id === 'combo-mo-tet' && (!p.image || String(p.image).startsWith('data:image/svg+xml'))
+              ? 'combo-mo-tet.jpg'
+              : typeof p.image === 'string' && p.image.startsWith('data:image/svg+xml')
+              ? p.image.replace(/PACK%20/gi, '')
+              : p.image,
           gifts: (p.gifts || []).map(g => g.replace(/^[🎁✨💡👑★•\s]+/u, ''))
         };
       });
@@ -682,9 +697,8 @@ const NepleApp = {
       </div>
     `;
 
-    // Define the 3 Ritual Compartments for the Live Interactive Blueprint on the Right
-    const interiorImgSrc = matched.interiorImage || this.getInteriorPreviewSVG(matched);
-    const activeGalleryView = this.state.stageTab === 'interior' ? 'interior' : 'exterior';
+    // Unified Stage Preview (Single Product Visual + Full Set Checklist)
+    const isPhotoVisual = !String(matched.image || '').startsWith('data:');
 
     // Upsell suggestion banner inside Right Stage
     let upsellBannerHTML = '';
@@ -753,99 +767,52 @@ const NepleApp = {
           </div>
         </div>
 
-        <!-- Stage Body: Visual Exterior & Interior Set Preview -->
+        <!-- Stage Body: Unified Product Preview & Complete Item Checklist (No Exterior/Interior split, no heavy borders) -->
         <div class="p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-start">
-            <div class="flex rounded-xl bg-[#efe9e0] p-1 text-xs font-bold">
-              <button onclick="NepleApp.setStageTab('exterior')"
-                class="px-4 py-2 rounded-lg transition ${
-                  activeGalleryView === 'exterior' ? 'bg-[#0d2931] text-[#f0b45b] shadow' : 'text-[#0d2931]'
-                }">
-                Bên ngoài hộp
-              </button>
-              <button onclick="NepleApp.setStageTab('interior')"
-                class="px-4 py-2 rounded-lg transition ${
-                  activeGalleryView === 'interior' ? 'bg-[#0d2931] text-[#f0b45b] shadow' : 'text-[#0d2931]'
-                }">
-                Bên trong set lễ
+          <div class="rounded-2xl bg-[#f4efe6] p-3.5 sm:p-4 space-y-4">
+            <div class="aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#faf7f2] shadow-[0_14px_30px_-10px_rgba(13,41,49,0.16)] flex items-center justify-center">
+              <img src="${matched.image}" alt="${matched.name}" class="w-full h-full ${isPhotoVisual ? 'object-cover object-center' : 'object-contain'}" />
+            </div>
+
+            <!-- Detailed Checklist & Gifts in Selected SKU -->
+            <div class="p-4 rounded-2xl bg-[#faf7f2] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#0d2931]">
+                  Danh mục vật phẩm đóng gói trong ${matched.name}:
+                </h4>
+                <span class="text-xs font-semibold text-[#72826f]">Đồ lễ khô bảo quản 6 tháng</span>
+              </div>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${matched.items
+                  .map(
+                    item => `
+                  <li class="text-xs text-[#0d2931] bg-white p-2.5 rounded-xl leading-snug shadow-sm">
+                    ${item}
+                  </li>`
+                  )
+                  .join('')}
+              </ul>
+              ${
+                matched.packagingSpec
+                  ? `<div class="text-[11px] text-[#0d2931]/75 pt-1"><strong>Quy cách đóng gói:</strong> ${matched.packagingSpec}</div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Bonus Gift & Publication Tray -->
+            <div class="p-3.5 rounded-xl bg-[#fdf3e1] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#691727] block">
+                  Ấn Phẩm &amp; Quà Tặng Đi Kèm Trong Set:
+                </span>
+                <div class="text-xs sm:text-sm text-[#0d2931] font-semibold mt-0.5">
+                  ${(matched.gifts || []).join(' • ')}
+                </div>
+              </div>
+              <button onclick="NepleApp.openProductModal('${matched.id}')" class="shrink-0 text-xs font-bold text-[#a94025] underline hover:text-[#691727]">
+                Xem đầy đủ định lượng →
               </button>
             </div>
-          </div>
-
-          <!-- Exterior / Interior Single Active Showcase -->
-          <div class="p-4 rounded-2xl bg-[#f4efe6] border-2 ${
-            matched.tier === 'triple' ? 'border-[#f0b45b]' : 'border-[#ae9984]'
-          } space-y-3.5">
-            ${
-              activeGalleryView === 'exterior'
-                ? `
-              <div class="rounded-2xl bg-[#fffdf9] border border-[#ae9984]/60 p-4">
-                <div class="aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#faf7f2] flex items-center justify-center">
-                  <img src="${matched.image}" alt="${matched.name} - Bên ngoài" class="w-full h-full object-contain" />
-                </div>
-              </div>
-
-              <!-- Packaging Features Only (Exterior Tab) -->
-              <div class="p-4 rounded-2xl bg-[#faf7f2] border border-[#ae9984]/50 space-y-2.5">
-                <div class="text-xs font-extrabold uppercase tracking-wider text-[#0d2931]">
-                  Đặc điểm thiết kế &amp; quy cách bao bì:
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#0d2931]">
-                  <div class="bg-white p-2.5 rounded-xl border border-[#ae9984]/30 sm:col-span-2">
-                    <strong>Quy cách vỏ hộp:</strong> ${matched.packagingSpec}
-                  </div>
-                  <div class="bg-white p-2.5 rounded-xl border border-[#ae9984]/30">
-                    Giấy mỹ thuật bồi cứng cáp, chống ẩm &amp; giữ form sang trọng
-                  </div>
-                  <div class="bg-white p-2.5 rounded-xl border border-[#ae9984]/30">
-                    Đóng gói chống sốc kỹ lưỡng, chỉn chu để dâng lễ hoặc biếu tặng
-                  </div>
-                </div>
-              </div>
-            `
-                : `
-              <div class="rounded-2xl bg-[#fffdf9] border border-[#ae9984]/60 p-4">
-                <div class="aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#faf7f2] flex items-center justify-center">
-                  <img src="${interiorImgSrc}" alt="${matched.name} - Bên trong set" class="w-full h-full object-contain" />
-                </div>
-              </div>
-
-              <!-- Detailed Checklist Inside Selected SKU (Only visible in Interior Tab) -->
-              <div class="p-4 rounded-2xl bg-[#faf7f2] border border-[#ae9984]/50">
-                <div class="flex items-center justify-between mb-2">
-                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#0d2931]">
-                    Danh mục vật phẩm đóng gói trong ${matched.name}:
-                  </h4>
-                  <span class="text-xs font-semibold text-[#72826f]">Đồ lễ khô bảo quản 6 tháng</span>
-                </div>
-                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  ${matched.items
-                    .map(
-                      item => `
-                    <li class="text-xs text-[#0d2931] bg-white p-2.5 rounded-xl border border-[#ae9984]/30 leading-snug">
-                      ${item}
-                    </li>`
-                    )
-                    .join('')}
-                </ul>
-              </div>
-
-              <!-- Dynamic Bonus Gift & Publication Tray (Only visible in Interior Tab) -->
-              <div class="p-3.5 rounded-xl bg-[#fdf3e1] border border-[#f0b45b] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#691727] block">
-                    Ấn Phẩm &amp; Quà Tặng Đi Kèm Trong Set:
-                  </span>
-                  <div class="text-xs sm:text-sm text-[#0d2931] font-semibold mt-0.5">
-                    ${(matched.gifts || []).join(' • ')}
-                  </div>
-                </div>
-                <button onclick="NepleApp.openProductModal('${matched.id}')" class="shrink-0 text-xs font-bold text-[#a94025] underline hover:text-[#691727]">
-                  Xem đầy đủ định lượng →
-                </button>
-              </div>
-            `
-            }
           </div>
 
           <!-- Smart Upsell Banner -->
@@ -963,8 +930,8 @@ const NepleApp = {
     content.innerHTML = `
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div class="md:col-span-5">
-          <div class="rounded-2xl overflow-hidden bg-[#f4efe6] border border-[#ae9984] p-3">
-            <img src="${product.image}" alt="${product.name}" class="w-full aspect-[4/3] object-contain" />
+          <div class="rounded-2xl overflow-hidden bg-[#f4efe6] shadow-sm">
+            <img src="${product.image}" alt="${product.name}" class="w-full aspect-[4/3] ${!String(product.image || '').startsWith('data:') ? 'object-cover' : 'object-contain'}" />
           </div>
           <div class="mt-3 p-3.5 rounded-xl bg-[#faf7f2] border border-[#ae9984]/50 text-xs space-y-1.5">
             <div><strong class="text-[#0d2931]">Mã SKU:</strong> ${product.sku}</div>

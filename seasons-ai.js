@@ -254,7 +254,7 @@
       price: 85000,
       shortDesc: 'Lư cắm nhang gốm mộc Bát Tràng kích thước gọn cho bàn thờ chung cư.',
       items: ['01 Lư cắm nhang gốm mộc Bát Tràng đường kính 8cm, lót cát sạch'],
-      image: 'addon-lu-gom.svg'
+      image: 'addon-lu-gom.jpg'
     },
     {
       id: 'addon-khay-go',
@@ -267,7 +267,7 @@
       price: 120000,
       shortDesc: 'Khay gỗ tối giản giúp sắp xếp gọn gàng chén trà, nến và hộp lễ trên bàn thờ nhỏ.',
       items: ['01 Khay gỗ tự nhiên phủ dầu bảo vệ kích thước 28x18cm'],
-      image: 'addon-khay-go.svg'
+      image: 'addon-khay-go.jpg'
     },
     {
       id: 'addon-tra-tram',
@@ -280,7 +280,7 @@
       price: 65000,
       shortDesc: 'Bộ xông hương thanh tẩy không gian căn hộ và thưởng trà dịp lễ.',
       items: ['10 Nụ trầm hương sạch & 01 Gói Trà hoa cúc tiến vua (25g)'],
-      image: 'addon-tra-tram.svg'
+      image: 'addon-tra-tram.jpg'
     },
     {
       id: 'service-bay-tri-tan-noi',
@@ -712,7 +712,7 @@
           ${addons.map(a => `
             <div class="p-3.5 rounded-2xl border ${a.season === 'service' ? 'bg-[#fff7f5] border-[#691727]/40' : 'bg-[#faf7f2] border-[#ae9984]/40'} flex flex-col justify-between">
               <div>
-                <div class="w-full h-36 rounded-xl overflow-hidden mb-3 bg-white border border-[#ae9984]/25">
+                <div class="w-full h-36 rounded-xl overflow-hidden mb-3 bg-white">
                   <img src="${a.image}" alt="${a.name}" class="w-full h-full object-cover" />
                 </div>
                 <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${a.season === 'service' ? 'bg-[#691727] text-white' : 'bg-[#0d2931]/10 text-[#0d2931]'}">
