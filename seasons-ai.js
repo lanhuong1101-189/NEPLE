@@ -38,6 +38,15 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function escHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   // Mục 1: Hộp bao diêm 3D họa tiết sóng mây đồng bộ 100% với hộp Tết gốc
   function make3DBoxSvg(title, subtitle, accentHex, tag, isCombo) {
     if (typeof window.generatePackagingSVG === 'function' && (isCombo === 'single' || isCombo === 'combo')) {
@@ -1104,7 +1113,7 @@
                 Sao chép văn khấn
               </button>
             </div>
-            <pre id="ai-prayer-text" class="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed text-[#0d2931] bg-white p-4 rounded-xl border border-[#ae9984]/40 max-h-60 overflow-y-auto">${prayerText}</pre>
+            <pre id="ai-prayer-text" class="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed text-[#0d2931] bg-white p-4 rounded-xl border border-[#ae9984]/40 max-h-60 overflow-y-auto">${escHtml(prayerText)}</pre>
             <div class="p-3.5 rounded-xl bg-white border border-[#691727]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div class="text-xs font-bold text-[#691727]">Gợi ý từ Trợ lý AI: ${recName}</div>
@@ -1150,7 +1159,7 @@
           <div class="space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="px-3 py-1 rounded-full bg-[#4A5D4E] text-white text-xs font-bold">Kết quả phân tích không gian AI</span>
-              ${state.uploadedImgName ? `<span class="text-xs text-[#0d2931]/70">Ảnh: ${state.uploadedImgName}</span>` : ''}
+              ${state.uploadedImgName ? `<span class="text-xs text-[#0d2931]/70">Ảnh: ${escHtml(state.uploadedImgName)}</span>` : ''}
             </div>
             ${buildAltarDiagramSvg(size)}
             <div class="bg-white p-3.5 rounded-xl border border-[#ae9984]/40 text-xs sm:text-sm text-[#0d2931] leading-relaxed">
@@ -1185,16 +1194,16 @@
                 <div class="mt-2 text-sm font-extrabold text-white">${picked.title}</div>
               </div>
               <div class="my-auto text-center px-1">
-                <div class="text-xs text-[#f0b45b] mb-2">Gửi riêng: <strong>${name}</strong></div>
-                <p class="text-xs leading-relaxed text-[#faf7f2]/90 italic">"${picked.msg}"</p>
+                <div class="text-xs text-[#f0b45b] mb-2">Gửi riêng: <strong>${escHtml(name)}</strong></div>
+                <p class="text-xs leading-relaxed text-[#faf7f2]/90 italic">"${escHtml(picked.msg)}"</p>
               </div>
               <div class="pt-3 border-t border-[#faf7f2]/20 text-center">
                 <div class="text-[10px] text-[#f0b45b] font-bold">Gợi ý hợp vía:</div>
-                <div class="text-[11px] font-bold text-white mt-0.5">${picked.packName}</div>
+                <div class="text-[11px] font-bold text-white mt-0.5">${escHtml(picked.packName)}</div>
               </div>
             </div>
             <div class="space-y-3 flex-1">
-              <h5 class="text-base font-bold text-[#0d2931]">Thẻ Quẻ 9:16 của ${name} đã sẵn sàng!</h5>
+              <h5 class="text-base font-bold text-[#0d2931]">Thẻ Quẻ 9:16 của ${escHtml(name)} đã sẵn sàng!</h5>
               <p class="text-xs text-[#0d2931]/75">Bạn có thể tải ảnh thẻ dọc chuẩn 9:16 để đăng TikTok / Story kèm hashtag #Neple #NepLanhHanhLe.</p>
               <div class="flex flex-wrap gap-2.5">
                 <button type="button" onclick="NepleSeasonAI.downloadFortunePng()" class="px-4 py-2.5 rounded-xl bg-[#0d2931] hover:bg-[#234852] text-white text-xs font-bold transition">

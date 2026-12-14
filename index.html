@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.style.display = 'none';
+      try { window.top.location = window.self.location; } catch (e) {}
+    }
+  </script>
   <title>NEPLE (Nếp Lễ) — Hộp Lễ Tết Tối Giản &amp; Cẩm Nang Văn Hóa Tết Cho Thế Hệ Trẻ</title>
   <meta name="description" content="NEPLE (Nếp Lễ) — Hệ sinh thái Hộp Lễ Tết khô tinh gọn (Tiễn Táo, Giao Thừa, Khai Xuân, Combo Trọn Tết) kết hợp Cẩm nang văn hóa &amp; Văn khấn hiện đại dành cho GenZ và gia đình trẻ." />
   <meta name="keywords" content="NEPLE, Nếp Lễ, hộp lễ tết, cúng ông táo chung cư, lễ cúng giao thừa, khai xuân mùng 1, văn khấn hiện đại, combo trọn tết" />

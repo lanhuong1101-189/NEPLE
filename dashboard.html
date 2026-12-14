@@ -1,0 +1,867 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.style.display = 'none';
+      try { window.top.location = window.self.location; } catch (e) {}
+    }
+  </script>
+  <title>NEPLE Survey &amp; PLS-SEM BI Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #FAF6F0;
+      --card: #FFFFFF;
+      --border: #E2D9C8;
+      --card-border: #EFE8DC;
+      --foreground: #142623;
+      --muted-foreground: #5C6B67;
+      --primary: #0F2F2A;
+      --primary-foreground: #FAF6F0;
+      --secondary: #EFE8DC;
+      --secondary-foreground: #0F2F2A;
+      --success: #166534;
+      --warning: #B45309;
+      --error: #991B1B;
+      --chart-1: #7A1C1C;
+      --chart-2: #0F2F2A;
+      --chart-3: #C4861C;
+      --chart-4: #1F5E5B;
+      --chart-5: #8C5A2B;
+    }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-6 m-0">
+  <div class="max-w-7xl mx-auto space-y-4 min-w-0">
+
+    <!-- Header -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">NEPLE BI Analytics</span>
+          <span class="text-xs text-[var(--muted-foreground)]">SPSS Descriptive &bull; Multiple-Response &bull; SmartPLS 4.0 (5.000 Bootstrap)</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold mt-1 truncate">Dashboard Phân Tích Dữ Liệu Khảo Sát Thị Trường Nếp Lễ (NEPLE)</h1>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="toggleFiltersBtn" type="button" class="sm:hidden px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium">
+          Bộ lọc Slicers
+        </button>
+        <button id="resetBtn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium hover:opacity-90">
+          Đặt lại chuẩn (N=53)
+        </button>
+      </div>
+    </div>
+
+    <!-- Slicers Bar -->
+    <div id="slicerPanel" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 hidden sm:block">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <div>
+          <label class="block text-[var(--muted-foreground)] font-medium mb-1" for="fDataset">1. Tập dữ liệu (Screening)</label>
+          <select id="fDataset" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
+            <option value="clean" selected>Tập chuẩn đã lọc (N = 53)</option>
+            <option value="raw">Tập thô chưa lọc (N = 70)</option>
+            <option value="dirty">Phiếu bị loại Straight-lining (N = 17)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[var(--muted-foreground)] font-medium mb-1" for="fLiving">2. Điều kiện sinh hoạt</label>
+          <select id="fLiving" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
+            <option value="ALL">Tất cả điều kiện sống</option>
+            <option value="Ở cùng gia đình">Ở cùng gia đình</option>
+            <option value="Ở trọ / Xa nhà">Ở trọ / Sống xa nhà</option>
+            <option value="Gia đình riêng">Gia đình riêng</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[var(--muted-foreground)] font-medium mb-1" for="fIncome">3. Thu nhập hàng tháng</label>
+          <select id="fIncome" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
+            <option value="ALL">Tất cả mức thu nhập</option>
+            <option value="Dưới 3 triệu VNĐ">Dưới 3 triệu VNĐ</option>
+            <option value="Từ 3 đến dưới 5 triệu VNĐ">Từ 3 – dưới 5 triệu VNĐ</option>
+            <option value="Từ 5 đến dưới 10 triệu VNĐ">Từ 5 – dưới 10 triệu VNĐ</option>
+            <option value="Từ 10 đến 15 triệu VNĐ">Từ 10 – 15 triệu VNĐ</option>
+            <option value="Trên 15 triệu VNĐ">Trên 15 triệu VNĐ</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[var(--muted-foreground)] font-medium mb-1" for="fRole">4. Nhóm đối tượng</label>
+          <select id="fRole" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
+            <option value="ALL">Tất cả đối tượng</option>
+            <option value="Sinh viên">Sinh viên (ĐH / CĐ)</option>
+            <option value="Mới đi làm (<3 năm)">Người mới đi làm (&lt;3 năm)</option>
+            <option value="NVVP / Quản lý / Tự do">NVVP / Quản lý / Tự do</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[var(--muted-foreground)] font-medium mb-1" for="fGender">5. Giới tính</label>
+          <select id="fGender" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
+            <option value="ALL">Tất cả giới tính</option>
+            <option value="Nữ">Nữ</option>
+            <option value="Nam">Nam</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Cỡ mẫu đang phân tích</div>
+        <div id="kpiSample" class="text-2xl font-bold font-mono tabular-nums mt-1">53</div>
+        <div id="kpiSampleSub" class="text-xs text-[var(--muted-foreground)] mt-1">75,7% tổng phiếu thu về (70)</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Thiếu tự tin nghi lễ (Bất đối xứng)</div>
+        <div id="kpiKnowGap" class="text-2xl font-bold font-mono tabular-nums mt-1" style="color: var(--chart-1)">90,6%</div>
+        <div id="kpiKnowSub" class="text-xs text-[var(--muted-foreground)] mt-1">48/53 không rành hoặc dễ nhầm</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Chấp nhận vùng giá 150k – 400k</div>
+        <div id="kpiWtp" class="text-2xl font-bold font-mono tabular-nums mt-1" style="color: var(--chart-2)">81,1%</div>
+        <div id="kpiWtpSub" class="text-xs text-[var(--muted-foreground)] mt-1">43/53 nằm trong dải giá mục tiêu</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+        <div class="text-xs text-[var(--muted-foreground)]">Ý định mua (PI) &amp; Web (WSQ)</div>
+        <div id="kpiScores" class="text-2xl font-bold font-mono tabular-nums mt-1" style="color: var(--chart-3)">3,86 / 4,08</div>
+        <div id="kpiScoresSub" class="text-xs text-[var(--muted-foreground)] mt-1">Thang đo Likert 5 mức độ</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="border-b border-[var(--border)] flex gap-2 overflow-x-auto whitespace-nowrap pb-1 text-xs sm:text-sm font-medium">
+      <button type="button" data-tab="tab1" class="tab-btn px-3.5 py-2 rounded-t-lg bg-[var(--primary)] text-[var(--primary-foreground)]">
+        1. Chân dung &amp; Hành vi Nghi lễ (SPSS)
+      </button>
+      <button type="button" data-tab="tab2" class="tab-btn px-3.5 py-2 rounded-t-lg bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)]">
+        2. Nhu cầu 4 Mùa, Giá WTP, Dịch vụ &amp; AI
+      </button>
+      <button type="button" data-tab="tab3" class="tab-btn px-3.5 py-2 rounded-t-lg bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)]">
+        3. Mô hình Đo lường &amp; Cấu trúc SmartPLS 4.0
+      </button>
+    </div>
+
+    <!-- TAB 1: DEMOGRAPHICS & RITUAL BEHAVIOR -->
+    <div id="tab1" class="tab-pane space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Mức độ am hiểu nghi lễ truyền thống (Câu 8)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Đơn lựa chọn</span>
+          </div>
+          <div id="chartKnowledge" class="space-y-2.5"></div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">Insight cốt lõi:</strong> Khoảng trống tri thức nghi lễ ở người trẻ cực lớn, chứng thực nhu cầu cẩm nang bài trí &amp; trợ lý AI của NEPLE.
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">So sánh Tần suất cúng: Cá nhân (Câu 6) vs. Gia đình (Câu 7)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Tách bạch hành vi</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="text-xs font-semibold mb-2 text-[var(--muted-foreground)]">Cá nhân tự chuẩn bị (12 tháng qua)</div>
+              <div id="chartSelfFreq" class="space-y-2"></div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold mb-2 text-[var(--muted-foreground)]">Gia đình tổ chức nghi lễ</div>
+              <div id="chartFamFreq" class="space-y-2"></div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">Insight chuyển giao thế hệ:</strong> Đa số xuất thân từ gia đình duy trì lễ nghi đều đặn và đang bước vào giai đoạn tự đứng ra sắm lễ lần đầu.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold">Điều kiện sinh hoạt (Câu 4)</h2>
+          <div id="chartLiving" class="space-y-2"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold">Cơ cấu Thu nhập hàng tháng (Câu 5)</h2>
+          <div id="chartIncome" class="space-y-2"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold">Điểm trung bình 5 Thang đo Likert (1–5)</h2>
+          <div id="chartConstructMeans" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Cross-tab Living x 4 Seasons & Add-on Services -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">Bảng chéo (Cross-tabulation): Điều kiện sinh hoạt &times; Nhu cầu 4 Mùa lễ, Dịch vụ &amp; Ý định mua (PI)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">% tính theo số người trong từng nhóm điều kiện sống</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-semibold">Nhóm điều kiện sống</th>
+                <th class="py-2 px-2 font-semibold text-right">Cỡ mẫu (n)</th>
+                <th class="py-2 px-2 font-semibold text-right">Tết Nguyên Đán</th>
+                <th class="py-2 px-2 font-semibold text-right">Rằm / Đi chùa</th>
+                <th class="py-2 px-2 font-semibold text-right">Khai trương / Tân gia</th>
+                <th class="py-2 px-2 font-semibold text-right">Vu Lan / Trung Thu</th>
+                <th class="py-2 px-2 font-semibold text-right">Bày trí tận nơi</th>
+                <th class="py-2 px-2 font-semibold text-right">Đặt định kỳ</th>
+                <th class="py-2 pl-2 font-semibold text-right">Mean PI</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLivingCross" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: 4 SEASONS, WTP, BARRIERS, SERVICES & AI -->
+    <div id="tab2" class="tab-pane hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Nhu cầu theo 4 Mùa Lễ hội &amp; Sự kiện (Câu 9 - Multiple Response)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">% of Cases</span>
+          </div>
+          <div id="chartSeasons" class="space-y-2.5"></div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">Chiến lược danh mục:</strong> <span class="font-semibold">Tết Nguyên Đán</span> là sản phẩm phễu mùa cao điểm, kết hợp <span class="font-semibold">Rằm/Mùng 1 &amp; Đi chùa</span> tạo dòng tiền lặp lại quanh năm.
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Rào cản tâm lý khi đặt đồ cúng Online (Câu 10 - Multiple Response)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">% of Cases</span>
+          </div>
+          <div id="chartBarriers" class="space-y-2.5"></div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)]">Giải pháp chuyển đổi:</strong> Cam kết ảnh thật unbox 100%, tặng kèm thẻ bài trí + văn khấn chuẩn vùng miền và cho phép thanh toán COD / cọc nhỏ.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Dịch vụ bổ sung được quan tâm nhất (Câu 12)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">% of Cases</span>
+          </div>
+          <div id="chartServices" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Tính năng Trợ lý AI trên Website NEPLE (Câu 13)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">% of Cases</span>
+          </div>
+          <div id="chartAI" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- WTP & Income x WTP Matrix -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h2 class="text-sm font-bold">Mức giá sẵn sàng chi trả - WTP (Câu 11)</h2>
+          <div id="chartWtp" class="space-y-2.5"></div>
+          <div class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            Gói lẻ tiêu chuẩn neo ở <strong class="text-[var(--foreground)]">159.000đ – 249.000đ</strong>; Combo Trọn Tết <strong class="text-[var(--foreground)]">289.000đ</strong> nằm gọn trong dải chi trả chủ đạo.
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Ma trận chéo: Thu nhập hàng tháng &times; Mức sẵn sàng chi trả (WTP)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Số phiếu (Tỷ lệ % theo hàng)</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-2 font-semibold">Mức thu nhập</th>
+                  <th class="py-2 px-2 font-semibold text-right">n</th>
+                  <th class="py-2 px-2 font-semibold text-right">&lt; 150k</th>
+                  <th class="py-2 px-2 font-semibold text-right">150k – &lt;250k</th>
+                  <th class="py-2 px-2 font-semibold text-right">250k – 400k</th>
+                  <th class="py-2 pl-2 font-semibold text-right">&gt; 400k</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyIncomeWtp" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SMARTPLS 4.0 MODEL -->
+    <div id="tab3" class="tab-pane hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold">Kết quả Ước lượng SmartPLS 4.0 (PLS-SEM Mode A &bull; Path Weighting &bull; 5.000 Bootstrap)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Chuyển đổi để đối chiếu giữa Tập dữ liệu sạch chính thức (N = 53) và Kiểm tra độ vững Robustness Check (N = 70).</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 text-xs">
+          <button type="button" id="plsBtn53" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Chính thức (N = 53)</button>
+          <button type="button" id="plsBtn70" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium">Robustness (N = 70)</button>
+        </div>
+      </div>
+
+      <!-- Structural SVG Diagram + Hypothesis Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <h3 class="text-sm font-bold">Sơ đồ Mô hình Cấu trúc (Structural Path Diagram)</h3>
+          <div id="plsSvgContainer" class="w-full overflow-x-auto"></div>
+          <div id="plsModelFoot" class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]"></div>
+        </div>
+
+        <div class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">Kiểm định Giả thuyết Bootstrapping (5.000 mẫu lặp, Two-tailed)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-2 font-semibold">Giả thuyết</th>
+                  <th class="py-2 px-2 font-semibold text-right">&beta; gốc</th>
+                  <th class="py-2 px-2 font-semibold text-right">t-stat</th>
+                  <th class="py-2 px-2 font-semibold text-right">P-value</th>
+                  <th class="py-2 px-2 font-semibold text-right">95% CI</th>
+                  <th class="py-2 px-2 font-semibold text-right">VIF / f&sup2;</th>
+                  <th class="py-2 pl-2 font-semibold text-right">Kết luận</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyHypotheses" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+          <div class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">Chẩn đoán Hồi quy đơn &amp; Hiệu ứng Hào quang (Signaling / Halo Effect):</div>
+            <div id="plsBivariateNote" class="text-[var(--muted-foreground)]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Measurement Reliability + Fornell-Larcker & HTMT -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-bold">Độ tin cậy Nhất quán Nội tại &amp; Giá trị Hội tụ (Measurement Model)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-2 font-semibold">Thang đo</th>
+                  <th class="py-2 px-2 font-semibold text-right">Outer Loadings</th>
+                  <th class="py-2 px-2 font-semibold text-right">Cronbach &alpha;</th>
+                  <th class="py-2 px-2 font-semibold text-right">rho_a</th>
+                  <th class="py-2 px-2 font-semibold text-right">CR (rho_c)</th>
+                  <th class="py-2 pl-2 font-semibold text-right">AVE</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyReliability" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Giá trị Phân biệt: Fornell-Larcker &amp; HTMT</h3>
+            <div class="flex gap-1 text-xs">
+              <button type="button" id="discBtnFL" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Fornell-Larcker</button>
+              <button type="button" id="discBtnHTMT" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">HTMT</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-2 font-semibold">Nhân tố</th>
+                  <th class="py-2 px-2 font-semibold text-right">WSQ</th>
+                  <th class="py-2 px-2 font-semibold text-right">PAR</th>
+                  <th class="py-2 px-2 font-semibold text-right">PSS</th>
+                  <th class="py-2 px-2 font-semibold text-right">PRV</th>
+                  <th class="py-2 pl-2 font-semibold text-right">PI</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyDiscriminant" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
+            </table>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">
+            Cross-Loadings đạt 100% (cả 18 biến đều tải cao nhất lên nhân tố gốc). Cặp <span class="font-mono">WSQ-PAR</span> và <span class="font-mono">WSQ-PRV</span> phản ánh hiệu ứng tín hiệu giao diện trên website thương hiệu mới.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const RAW_DATA = [{"id":1,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"Chưa từng (sắp cần)","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Dưới 150.000 VNĐ","s":["tet"],"b":["custom"],"sv":["consult","sub"],"ai":["vision","prayer"],"wsq":3.75,"par":3.5,"pss":3.75,"prv":3.667,"pi":3.667},{"id":2,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"3 – 5 lần/năm","ff":"3 – 5 lần/năm","kn":"Rất am hiểu","wtp":"Từ 250.000 – 400.000 VNĐ","s":["khai"],"b":["custom","photo"],"sv":["setup","consult","sub"],"ai":["chat","prayer"],"wsq":5,"par":4.75,"pss":5,"prv":5,"pi":4},{"id":3,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["ram"],"b":["custom","late"],"sv":["setup","sub"],"ai":["vision","chat"],"wsq":4.75,"par":4,"pss":4.25,"prv":4.667,"pi":5},{"id":4,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"Chưa từng (sắp cần)","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet"],"b":["photo"],"sv":["setup"],"ai":["none"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":5,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","vulan"],"b":["late"],"sv":["setup"],"ai":["vision"],"wsq":1.5,"par":1,"pss":1,"prv":1,"pi":1},{"id":6,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Khá am hiểu (tốn thời gian)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","khai"],"b":["custom","photo","late"],"sv":["setup","consult"],"ai":["chat"],"wsq":4,"par":4,"pss":4,"prv":3.333,"pi":3.333},{"id":7,"c":0,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["ram"],"b":["photo"],"sv":["none"],"ai":["prayer"],"wsq":5,"par":5,"pss":5,"prv":5,"pi":5},{"id":8,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram"],"b":["photo","late"],"sv":["setup","consult","sub"],"ai":["chat"],"wsq":4,"par":3.75,"pss":3.75,"prv":3,"pi":3.333},{"id":9,"c":1,"g":"Nữ","age":"Từ 45 tuổi trở lên","role":"NVVP / Quản lý / Tự do","liv":"Gia đình riêng","inc":"Từ 10 đến 15 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"3 – 5 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram","vulan"],"b":["custom","photo"],"sv":["consult","sub"],"ai":["vision","chat","prayer"],"wsq":4,"par":4.25,"pss":4.25,"prv":4.333,"pi":4},{"id":10,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Định kỳ hàng tháng","ff":"Hàng tháng","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram"],"b":["photo","late"],"sv":["setup","sub"],"ai":["vision","chat"],"wsq":4.25,"par":4,"pss":4,"prv":4.333,"pi":3},{"id":11,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram"],"b":["photo","late"],"sv":["setup","sub"],"ai":["chat"],"wsq":4,"par":4,"pss":3.75,"prv":4.333,"pi":4},{"id":12,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","khai"],"b":["photo","late"],"sv":["setup","sub"],"ai":["chat"],"wsq":4,"par":3.75,"pss":4,"prv":4,"pi":4},{"id":13,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet"],"b":["custom"],"sv":["setup"],"ai":["vision","prayer"],"wsq":4.25,"par":4,"pss":4.25,"prv":4,"pi":3.667},{"id":14,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"Hàng tháng","kn":"Khá am hiểu (tốn thời gian)","wtp":"Trên 400.000 VNĐ","s":["tet","khai"],"b":["photo","late"],"sv":["consult"],"ai":["chat"],"wsq":4,"par":4,"pss":3.5,"prv":4,"pi":4.333},{"id":15,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram","khai"],"b":["custom","late"],"sv":["setup","consult","sub"],"ai":["vision","chat"],"wsq":4.75,"par":4,"pss":4,"prv":4,"pi":4.667},{"id":16,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["khai"],"b":["custom","pay"],"sv":["setup","consult"],"ai":["vision","prayer"],"wsq":3.5,"par":3.75,"pss":2.5,"prv":3.667,"pi":3.667},{"id":17,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Định kỳ hàng tháng","ff":"Hàng tháng","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["khai"],"b":["custom","photo","late"],"sv":["setup","consult","sub"],"ai":["vision","chat","prayer"],"wsq":5,"par":5,"pss":5,"prv":5,"pi":5},{"id":18,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"Hàng tháng","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","vulan"],"b":["custom","photo","late"],"sv":["setup","none"],"ai":["vision","chat"],"wsq":4,"par":4,"pss":4,"prv":3,"pi":4},{"id":19,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Dưới 3 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["khai"],"b":["custom"],"sv":["setup","consult"],"ai":["chat","prayer"],"wsq":3.75,"par":4,"pss":3.75,"prv":3.333,"pi":3},{"id":20,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram"],"b":["custom","photo"],"sv":["setup","sub"],"ai":["vision","chat"],"wsq":4.25,"par":4.75,"pss":3.5,"prv":4,"pi":4},{"id":21,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","khai","vulan"],"b":["custom","photo","late"],"sv":["setup","consult","sub"],"ai":["none"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":22,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","khai","vulan"],"b":["photo","late"],"sv":["setup","consult","sub"],"ai":["vision"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":23,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"Hàng tháng","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram","vulan"],"b":["custom","photo","late","pay"],"sv":["setup","sub"],"ai":["chat","prayer"],"wsq":3.5,"par":3.5,"pss":3.5,"prv":3.667,"pi":3},{"id":24,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Dưới 150.000 VNĐ","s":["tet","ram","vulan"],"b":["custom","photo","late"],"sv":["setup","consult","sub"],"ai":["vision","chat","prayer"],"wsq":4,"par":4,"pss":4,"prv":3,"pi":3},{"id":25,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","khai","vulan"],"b":["custom","late"],"sv":["setup","consult","sub"],"ai":["chat","prayer"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":26,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"Hàng tháng","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram","khai","vulan"],"b":["photo"],"sv":["setup","sub"],"ai":["chat","prayer"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":27,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","khai","vulan"],"b":["custom","photo","late","pay"],"sv":["setup","consult","sub"],"ai":["vision","chat"],"wsq":4.25,"par":4.75,"pss":4.5,"prv":4.667,"pi":3.667},{"id":28,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Dưới 150.000 VNĐ","s":["tet","ram","khai","vulan"],"b":["custom","photo"],"sv":["setup","sub"],"ai":["vision","prayer"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":29,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Dưới 150.000 VNĐ","s":["khai"],"b":["pay"],"sv":["sub"],"ai":["none"],"wsq":3.75,"par":4.25,"pss":3.5,"prv":3.667,"pi":4.333},{"id":30,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 10 đến 15 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Trên 400.000 VNĐ","s":["khai"],"b":["photo","pay"],"sv":["setup","consult"],"ai":["chat"],"wsq":4.75,"par":4.25,"pss":4.5,"prv":4.667,"pi":4},{"id":31,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 10 đến 15 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"3 – 5 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["ram","vulan"],"b":["late","pay"],"sv":["setup","consult"],"ai":["none"],"wsq":3.75,"par":3,"pss":4.25,"prv":4,"pi":3.667},{"id":32,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Dưới 150.000 VNĐ","s":["tet","ram"],"b":["custom"],"sv":["setup","consult","sub"],"ai":["vision","chat"],"wsq":4,"par":4.75,"pss":3.25,"prv":4,"pi":4.333},{"id":33,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["khai"],"b":["photo"],"sv":["setup","consult"],"ai":["chat"],"wsq":3.75,"par":3.75,"pss":3.5,"prv":4,"pi":4},{"id":34,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"Chưa từng (sắp cần)","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["khai"],"b":["custom","late"],"sv":["setup"],"ai":["vision"],"wsq":4.5,"par":4.5,"pss":3,"prv":4.667,"pi":3.667},{"id":35,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["ram"],"b":["custom","pay"],"sv":["consult"],"ai":["vision"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":36,"c":0,"g":"Nữ","age":"Từ 45 tuổi trở lên","role":"NVVP / Quản lý / Tự do","liv":"Gia đình riêng","inc":"Trên 15 triệu VNĐ","sf":"Định kỳ hàng tháng","ff":"Hàng tháng","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Dưới 150.000 VNĐ","s":["tet"],"b":["late"],"sv":["setup"],"ai":["prayer"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":37,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram"],"b":["custom","photo"],"sv":["setup","consult"],"ai":["vision","prayer"],"wsq":4,"par":4,"pss":4,"prv":3.667,"pi":4.333},{"id":38,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Trên 400.000 VNĐ","s":["ram","khai"],"b":["photo"],"sv":["none"],"ai":["prayer"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":39,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"Hàng tháng","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["ram"],"b":["custom","late"],"sv":["sub"],"ai":["chat"],"wsq":3,"par":3.5,"pss":3,"prv":3,"pi":3.333},{"id":40,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram"],"b":["late","pay"],"sv":["consult","sub"],"ai":["vision"],"wsq":3.5,"par":4,"pss":3.5,"prv":3.667,"pi":3.333},{"id":41,"c":0,"g":"Nam","age":"Từ 45 tuổi trở lên","role":"NVVP / Quản lý / Tự do","liv":"Gia đình riêng","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Định kỳ hàng tháng","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Dưới 150.000 VNĐ","s":["tet"],"b":["custom","pay"],"sv":["none"],"ai":["none"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":42,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"Chưa từng (sắp cần)","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet"],"b":["photo"],"sv":["setup"],"ai":["vision"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":43,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram"],"b":["custom","photo"],"sv":["setup"],"ai":["vision","prayer"],"wsq":4,"par":4.25,"pss":4,"prv":4,"pi":4},{"id":44,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram"],"b":[],"sv":["setup","none"],"ai":["vision","prayer"],"wsq":3.5,"par":3,"pss":3,"prv":3.333,"pi":3},{"id":45,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"Hàng tháng","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","khai"],"b":["photo","pay"],"sv":["sub"],"ai":["vision","prayer"],"wsq":4,"par":4,"pss":3.75,"prv":3.667,"pi":4},{"id":46,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram"],"b":["custom"],"sv":["setup","consult","sub"],"ai":["prayer"],"wsq":4.5,"par":4.25,"pss":4.25,"prv":4.667,"pi":4.667},{"id":47,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Khá am hiểu (tốn thời gian)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram","vulan"],"b":["custom","photo"],"sv":["consult"],"ai":["vision","chat"],"wsq":4.75,"par":4.5,"pss":4.75,"prv":4.333,"pi":4.667},{"id":48,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Dưới 150.000 VNĐ","s":["ram"],"b":["custom","photo"],"sv":["setup"],"ai":["prayer"],"wsq":3.75,"par":3,"pss":3.5,"prv":3,"pi":2.667},{"id":49,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["khai"],"b":["custom","photo","late"],"sv":["setup"],"ai":["vision","chat"],"wsq":4.5,"par":4.5,"pss":4,"prv":4.333,"pi":4.667},{"id":50,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"Chưa từng (sắp cần)","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet"],"b":[],"sv":["none"],"ai":["none"],"wsq":3,"par":3,"pss":3,"prv":3,"pi":3},{"id":51,"c":0,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["ram"],"b":["late"],"sv":["sub"],"ai":["prayer"],"wsq":4,"par":4,"pss":4,"prv":4,"pi":4},{"id":52,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","vulan"],"b":["custom","late","pay"],"sv":["sub"],"ai":["vision","prayer"],"wsq":5,"par":4.25,"pss":5,"prv":5,"pi":5},{"id":53,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Mới đi làm (<3 năm)","liv":"Ở trọ / Xa nhà","inc":"Trên 15 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet"],"b":["custom","pay"],"sv":["setup","consult"],"ai":["vision","prayer"],"wsq":4.75,"par":5,"pss":5,"prv":5,"pi":4},{"id":54,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram"],"b":["photo"],"sv":["setup"],"ai":["chat"],"wsq":4,"par":3.75,"pss":4,"prv":3.667,"pi":3.333},{"id":55,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet"],"b":["photo","pay"],"sv":["consult","sub"],"ai":["vision"],"wsq":4,"par":4,"pss":4.25,"prv":4,"pi":4.667},{"id":56,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 10 đến 15 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","vulan"],"b":["custom","photo"],"sv":["setup","sub"],"ai":["vision"],"wsq":3.75,"par":4,"pss":3.75,"prv":3.667,"pi":4},{"id":57,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["khai"],"b":["pay"],"sv":["setup"],"ai":["chat"],"wsq":3.25,"par":3,"pss":3.5,"prv":3,"pi":3},{"id":58,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet"],"b":["custom","late","pay"],"sv":["setup"],"ai":["vision","chat"],"wsq":4.25,"par":4.5,"pss":4,"prv":4.333,"pi":3.333},{"id":59,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"Chưa từng (sắp cần)","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":[],"b":[],"sv":["none"],"ai":["none"],"wsq":5,"par":5,"pss":5,"prv":5,"pi":5},{"id":60,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Dưới 150.000 VNĐ","s":["tet","ram"],"b":["photo","pay"],"sv":["setup","sub"],"ai":["vision","chat","prayer"],"wsq":4.25,"par":4,"pss":4,"prv":4,"pi":4},{"id":61,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Dưới 150.000 VNĐ","s":["tet"],"b":["custom","pay"],"sv":["setup"],"ai":["prayer"],"wsq":3.75,"par":3.75,"pss":3,"prv":3.667,"pi":4.333},{"id":62,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram"],"b":["custom","photo"],"sv":["setup","consult"],"ai":["vision","chat","prayer"],"wsq":5,"par":5,"pss":4.75,"prv":4.333,"pi":4.333},{"id":63,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"Hàng tháng","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","khai","vulan"],"b":["custom","photo"],"sv":["consult","sub"],"ai":["vision","chat"],"wsq":4,"par":4,"pss":3.25,"prv":3,"pi":4},{"id":64,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet","ram","vulan"],"b":["custom","photo"],"sv":["setup","consult"],"ai":["vision","chat"],"wsq":4.75,"par":3.75,"pss":3.75,"prv":5,"pi":5},{"id":65,"c":0,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở cùng gia đình","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Dưới 150.000 VNĐ","s":["tet"],"b":["custom","pay"],"sv":["setup"],"ai":["vision"],"wsq":5,"par":5,"pss":5,"prv":5,"pi":5},{"id":66,"c":1,"g":"Nam","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Dưới 3 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"Chưa từng (sắp cần)","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Dưới 150.000 VNĐ","s":["tet"],"b":["pay"],"sv":["none"],"ai":["none"],"wsq":4.75,"par":5,"pss":4,"prv":5,"pi":4},{"id":67,"c":1,"g":"Nam","age":"Từ 25 – 34 tuổi","role":"Mới đi làm (<3 năm)","liv":"Ở trọ / Xa nhà","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"1 – 2 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["ram"],"b":["custom","photo","pay"],"sv":["none"],"ai":["vision","prayer"],"wsq":3.75,"par":3.75,"pss":3.5,"prv":4.667,"pi":3.667},{"id":68,"c":1,"g":"Nữ","age":"Từ 25 – 34 tuổi","role":"Mới đi làm (<3 năm)","liv":"Ở trọ / Xa nhà","inc":"Từ 5 đến dưới 10 triệu VNĐ","sf":"Chưa từng (sắp cần)","ff":"3 – 5 lần/năm","kn":"Biết cơ bản (dễ nhầm/thiếu)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram"],"b":["photo"],"sv":["setup","consult"],"ai":["vision","chat","prayer"],"wsq":4.5,"par":4.5,"pss":3.5,"prv":4.667,"pi":4.333},{"id":69,"c":1,"g":"Nữ","age":"Từ 25 – 34 tuổi","role":"NVVP / Quản lý / Tự do","liv":"Ở cùng gia đình","inc":"Trên 15 triệu VNĐ","sf":"1 – 2 lần/năm","ff":"1 – 2 lần/năm","kn":"Khá am hiểu (tốn thời gian)","wtp":"Từ 250.000 – 400.000 VNĐ","s":["tet","ram"],"b":["late","pay"],"sv":["setup","consult","sub"],"ai":["vision","chat"],"wsq":4.5,"par":4.5,"pss":3.75,"prv":4.333,"pi":4.333},{"id":70,"c":1,"g":"Nữ","age":"Từ 18 – 24 tuổi","role":"Sinh viên","liv":"Ở trọ / Xa nhà","inc":"Từ 3 đến dưới 5 triệu VNĐ","sf":"Chưa từng (chưa cần)","ff":"3 – 5 lần/năm","kn":"Không rành (phải hỏi/tra cứu)","wtp":"Từ 150.000 – dưới 250.000 VNĐ","s":["tet"],"b":["photo","pay"],"sv":["consult"],"ai":["vision","chat","prayer"],"wsq":4.5,"par":4.75,"pss":3.5,"prv":4.667,"pi":4.333}];
+
+    const PLS_RESULTS = {
+      n53: {
+        label: "Tập chuẩn chính thức (N = 53)",
+        r2: "0,607", r2Adj: "0,575", q2: "0,406",
+        bivariate: "Khi tách riêng đa cộng tuyến (Hồi quy đơn N=53), cả 4 nhân tố đều tác động thuận rất mạnh lên PI ở p < 0,0001: WSQ (r = 0,763; R² = 58,3%), PRV (r = 0,712; R² = 50,6%), PAR (r = 0,667; R² = 44,5%), PSS (r = 0,558; R² = 31,1%). Trong mô hình đồng thời, WSQ (VIF = 5,991) đóng vai trò Tín hiệu chủ đạo hấp thụ phương sai chung.",
+        hypotheses: [
+          { h: "H1: WSQ → PI", name: "Chất lượng Website & AI", b: "0,589", t: "2,626", p: "0,0086", ci: "[0,078; 0,962]", vif: "5,991 / 0,149", ok: true },
+          { h: "H2: PAR → PI", name: "Danh mục 4 Mùa & Chuẩn lễ", b: "0,104", t: "0,652", p: "0,5145", ci: "[-0,170; 0,467]", vif: "3,021 / 0,008", ok: false },
+          { h: "H3: PSS → PI", name: "Hỗ trợ & Bày trí tận nơi", b: "-0,110", t: "0,679", p: "0,4974", ci: "[-0,427; 0,217]", vif: "2,606 / 0,012", ok: false },
+          { h: "H4: PRV → PI", name: "Cảm nhận Giá trị & Chi phí", b: "0,211", t: "1,354", p: "0,1757", ci: "[-0,124; 0,499]", vif: "3,632 / 0,031", ok: false }
+        ],
+        reliability: [
+          { c: "WSQ (4 biến)", load: "0,719 – 0,830", a: "0,792", ra: "0,797", rc: "0,865", ave: "0,617" },
+          { c: "PAR (4 biến)", load: "0,731 – 0,869", a: "0,832", ra: "0,849", rc: "0,888", ave: "0,665" },
+          { c: "PSS (4 biến)", load: "0,779 – 0,836", a: "0,833", ra: "0,844", rc: "0,888", ave: "0,664" },
+          { c: "PRV (3 biến)", load: "0,834 – 0,881", a: "0,812", ra: "0,816", rc: "0,889", ave: "0,727" },
+          { c: "PI (3 biến)",  load: "0,786 – 0,859", a: "0,763", ra: "0,769", rc: "0,863", ave: "0,678" }
+        ],
+        fl: [
+          ["WSQ", "[0,785]", "0,805", "0,785", "0,841", "0,763"],
+          ["PAR", "0,805", "[0,815]", "0,637", "0,755", "0,667"],
+          ["PSS", "0,785", "0,637", "[0,815]", "0,663", "0,558"],
+          ["PRV", "0,841", "0,755", "0,663", "[0,853]", "0,712"],
+          ["PI",  "0,763", "0,667", "0,558", "0,712", "[0,823]"]
+        ],
+        htmt: [
+          ["WSQ", "—", "—", "—", "—", "—"],
+          ["PAR", "1,004*", "—", "—", "—", "—"],
+          ["PSS", "0,971", "0,767", "—", "—", "—"],
+          ["PRV", "1,047*", "0,917", "0,804", "—", "—"],
+          ["PI",  "0,970", "0,827", "0,686", "0,899", "—"]
+        ]
+      },
+      n70: {
+        label: "Kiểm tra độ vững - Tập gốc (N = 70)",
+        r2: "0,657", r2Adj: "0,636", q2: "0,471",
+        bivariate: "Trên tập thô N=70, kết luận kiểm định hoàn toàn bất biến: H1 (WSQ → PI) vẫn là nhân tố duy nhất có ý nghĩa thống kê trực tiếp (β = 0,503; p = 0,0202), khẳng định việc loại 17 phiếu Straight-lining không làm sai lệch bản chất mô hình.",
+        hypotheses: [
+          { h: "H1: WSQ → PI", name: "Chất lượng Website & AI", b: "0,503", t: "2,322", p: "0,0202", ci: "[0,036; 0,881]", vif: "6,938 / 0,107", ok: true },
+          { h: "H2: PAR → PI", name: "Danh mục 4 Mùa & Chuẩn lễ", b: "0,117", t: "0,763", p: "0,4454", ci: "[-0,155; 0,469]", vif: "3,692 / 0,010", ok: false },
+          { h: "H3: PSS → PI", name: "Hỗ trợ & Bày trí tận nơi", b: "-0,031", t: "0,213", p: "0,8317", ci: "[-0,320; 0,245]", vif: "2,966 / 0,001", ok: false },
+          { h: "H4: PRV → PI", name: "Cảm nhận Giá trị & Chi phí", b: "0,254", t: "1,650", p: "0,0989", ci: "[-0,063; 0,540]", vif: "4,184 / 0,045", ok: false }
+        ],
+        reliability: [
+          { c: "WSQ (4 biến)", load: "0,759 – 0,854", a: "0,834", ra: "0,836", rc: "0,889", ave: "0,668" },
+          { c: "PAR (4 biến)", load: "0,777 – 0,881", a: "0,861", ra: "0,871", rc: "0,906", ave: "0,707" },
+          { c: "PSS (4 biến)", load: "0,821 – 0,870", a: "0,867", ra: "0,873", rc: "0,909", ave: "0,714" },
+          { c: "PRV (3 biến)", load: "0,853 – 0,894", a: "0,836", ra: "0,841", rc: "0,901", ave: "0,753" },
+          { c: "PI (3 biến)",  load: "0,822 – 0,877", a: "0,806", ra: "0,810", rc: "0,885", ave: "0,721" }
+        ],
+        fl: [
+          ["WSQ", "[0,817]", "0,844", "0,813", "0,863", "0,795"],
+          ["PAR", "0,844", "[0,841]", "0,699", "0,795", "0,721"],
+          ["PSS", "0,813", "0,699", "[0,845]", "0,719", "0,642"],
+          ["PRV", "0,863", "0,795", "0,719", "[0,868]", "0,759"],
+          ["PI",  "0,795", "0,721", "0,642", "0,759", "[0,849]"]
+        ],
+        htmt: [
+          ["WSQ", "—", "—", "—", "—", "—"],
+          ["PAR", "1,002*", "—", "—", "—", "—"],
+          ["PSS", "0,960", "0,811", "—", "—", "—"],
+          ["PRV", "1,034*", "0,936", "0,842", "—", "—"],
+          ["PI",  "0,964", "0,860", "0,760", "0,920", "—"]
+        ]
+      }
+    };
+
+    let currentPlsMode = "n53";
+    let currentDiscMode = "fl";
+
+    const fmtPct = (num, den) => den === 0 ? "0,0%" : ((num * 100) / den).toFixed(1).replace(".", ",") + "%";
+    const fmtNum = (val, d = 2) => val.toFixed(d).replace(".", ",");
+
+    function renderBars(containerId, items, totalN, colorVar = "var(--chart-1)", showRespTotal = null) {
+      const el = document.getElementById(containerId);
+      if (!totalN) {
+        el.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-2">Không có phiếu nào khớp bộ lọc hiện tại.</div>`;
+        return;
+      }
+      el.innerHTML = items.map(it => {
+        const pct = Math.min(100, (it.count * 100) / totalN);
+        const respNote = showRespTotal ? ` &bull; ${fmtPct(it.count, showRespTotal)} lượt chọn` : "";
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="truncate font-medium" title="${it.label}">${it.label}</span>
+              <span class="font-mono tabular-nums shrink-0 text-[var(--muted-foreground)]"><strong class="text-[var(--foreground)]">${it.count}</strong> (${fmtPct(it.count, totalN)}${respNote})</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct.toFixed(1)}%; background:${it.color || colorVar}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getFilteredData() {
+      const ds = document.getElementById("fDataset").value;
+      const liv = document.getElementById("fLiving").value;
+      const inc = document.getElementById("fIncome").value;
+      const role = document.getElementById("fRole").value;
+      const gen = document.getElementById("fGender").value;
+
+      return RAW_DATA.filter(r => {
+        if (ds === "clean" && r.c !== 1) return false;
+        if (ds === "dirty" && r.c !== 0) return false;
+        if (liv !== "ALL" && r.liv !== liv) return false;
+        if (inc !== "ALL" && r.inc !== inc) return false;
+        if (role !== "ALL" && r.role !== role) return false;
+        if (gen !== "ALL" && r.g !== gen) return false;
+        return true;
+      });
+    }
+
+    function updateDashboard() {
+      const rows = getFilteredData();
+      const N = rows.length;
+
+      // KPI 1: Sample
+      document.getElementById("kpiSample").textContent = N;
+      document.getElementById("kpiSampleSub").textContent = `${fmtPct(N, 70)} tổng phiếu thu về (70)`;
+
+      // KPI 2: Knowledge asymmetry
+      const lowKnow = rows.filter(r => r.kn.startsWith("Không rành") || r.kn.startsWith("Biết cơ bản")).length;
+      document.getElementById("kpiKnowGap").textContent = fmtPct(lowKnow, N);
+      document.getElementById("kpiKnowSub").textContent = `${lowKnow}/${N} không rành hoặc dễ nhầm`;
+
+      // KPI 3: WTP 150k-400k
+      const midWtp = rows.filter(r => r.wtp.startsWith("Từ 150.000") || r.wtp.startsWith("Từ 250.000")).length;
+      document.getElementById("kpiWtp").textContent = fmtPct(midWtp, N);
+      document.getElementById("kpiWtpSub").textContent = `${midWtp}/${N} chọn dải 150k – 400k`;
+
+      // KPI 4: Mean PI & WSQ
+      const avg = prop => N ? rows.reduce((acc, r) => acc + r[prop], 0) / N : 0;
+      const mWSQ = avg("wsq"), mPAR = avg("par"), mPSS = avg("pss"), mPRV = avg("prv"), mPI = avg("pi");
+      document.getElementById("kpiScores").textContent = N ? `${fmtNum(mPI)} / ${fmtNum(mWSQ)}` : "—";
+
+      // Tab 1 Charts
+      const countBy = (prop, order) => order.map(k => ({ label: k, count: rows.filter(r => r[prop] === k).length }));
+      renderBars("chartKnowledge", countBy("kn", [
+        "Không rành (phải hỏi/tra cứu)",
+        "Biết cơ bản (dễ nhầm/thiếu)",
+        "Khá am hiểu (tốn thời gian)",
+        "Rất am hiểu"
+      ]), N, "var(--chart-1)");
+
+      renderBars("chartSelfFreq", countBy("sf", [
+        "Chưa từng (chưa cần)",
+        "Chưa từng (sắp cần)",
+        "1 – 2 lần/năm",
+        "3 – 5 lần/năm",
+        "Định kỳ hàng tháng"
+      ]), N, "var(--chart-4)");
+
+      renderBars("chartFamFreq", countBy("ff", [
+        "1 – 2 lần/năm",
+        "3 – 5 lần/năm",
+        "Hàng tháng",
+        "Chưa từng (sắp cần)"
+      ]), N, "var(--chart-2)");
+
+      renderBars("chartLiving", countBy("liv", [
+        "Ở cùng gia đình",
+        "Ở trọ / Xa nhà",
+        "Gia đình riêng"
+      ]), N, "var(--chart-3)");
+
+      renderBars("chartIncome", countBy("inc", [
+        "Dưới 3 triệu VNĐ",
+        "Từ 3 đến dưới 5 triệu VNĐ",
+        "Từ 5 đến dưới 10 triệu VNĐ",
+        "Từ 10 đến 15 triệu VNĐ",
+        "Trên 15 triệu VNĐ"
+      ]), N, "var(--chart-5)");
+
+      // Construct Means Bars
+      const cMeansEl = document.getElementById("chartConstructMeans");
+      if (!N) {
+        cMeansEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">Không có dữ liệu.</div>`;
+      } else {
+        const cItems = [
+          { label: "WSQ - Chất lượng Web & AI", v: mWSQ, col: "var(--chart-1)" },
+          { label: "PAR - Danh mục 4 Mùa", v: mPAR, col: "var(--chart-2)" },
+          { label: "PRV - Cảm nhận Giá trị", v: mPRV, col: "var(--chart-3)" },
+          { label: "PI  - Ý định Mua sắm", v: mPI, col: "var(--chart-4)" },
+          { label: "PSS - Dịch vụ Bày trí", v: mPSS, col: "var(--chart-5)" }
+        ];
+        cMeansEl.innerHTML = cItems.map(it => `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium truncate">${it.label}</span>
+              <span class="font-mono tabular-nums font-semibold">${fmtNum(it.v, 3)} / 5,00</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${(it.v * 20).toFixed(1)}%; background:${it.col}"></div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Cross-tab Living x Demand
+      const livGroups = ["Ở cùng gia đình", "Ở trọ / Xa nhà", "Gia đình riêng"];
+      document.getElementById("tbodyLivingCross").innerHTML = livGroups.map(g => {
+        const sub = rows.filter(r => r.liv === g);
+        const ng = sub.length;
+        if (!ng) return "";
+        const cS = code => sub.filter(r => r.s.includes(code)).length;
+        const cSv = code => sub.filter(r => r.sv.includes(code)).length;
+        const gPI = sub.reduce((a, b) => a + b.pi, 0) / ng;
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-sans font-medium">${g}</td>
+            <td class="py-2 px-2 text-right font-semibold">${ng}</td>
+            <td class="py-2 px-2 text-right">${cS("tet")} (${fmtPct(cS("tet"), ng)})</td>
+            <td class="py-2 px-2 text-right">${cS("ram")} (${fmtPct(cS("ram"), ng)})</td>
+            <td class="py-2 px-2 text-right">${cS("khai")} (${fmtPct(cS("khai"), ng)})</td>
+            <td class="py-2 px-2 text-right">${cS("vulan")} (${fmtPct(cS("vulan"), ng)})</td>
+            <td class="py-2 px-2 text-right">${cSv("setup")} (${fmtPct(cSv("setup"), ng)})</td>
+            <td class="py-2 px-2 text-right">${cSv("sub")} (${fmtPct(cSv("sub"), ng)})</td>
+            <td class="py-2 pl-2 text-right font-semibold">${fmtNum(gPI, 3)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Tab 2 Multiple-Response Charts
+      const multiCount = (prop, defs) => {
+        const totResp = rows.reduce((acc, r) => acc + r[prop].length, 0);
+        const list = defs.map(d => ({
+          label: d.label,
+          count: rows.filter(r => r[prop].includes(d.code)).length,
+          color: d.color
+        }));
+        return { list, totResp };
+      };
+
+      const sData = multiCount("s", [
+        { code: "tet", label: "Mùa Tết Nguyên Đán (Táo Quân, Giao Thừa, Khai Xuân)", color: "var(--chart-1)" },
+        { code: "ram", label: "Rằm, Mùng 1 hàng tháng & Đi lễ chùa", color: "var(--chart-2)" },
+        { code: "khai", label: "Khai trương, Tân gia & Nhập trọ / B2B", color: "var(--chart-3)" },
+        { code: "vulan", label: "Lễ Vu Lan báo hiếu & Tết Trung Thu", color: "var(--chart-4)" }
+      ]);
+      renderBars("chartSeasons", sData.list, N, "var(--chart-1)", sData.totResp);
+
+      const bData = multiCount("b", [
+        { code: "custom", label: "Sợ sai phong tục vùng miền / thiếu hướng dẫn & văn khấn", color: "var(--error)" },
+        { code: "photo", label: "Lo lễ vật thực tế không đầy đủ, mới như ảnh quảng cáo", color: "var(--warning)" },
+        { code: "late", label: "Sợ giao hàng trễ khung giờ hoàng đạo đã định", color: "var(--chart-3)" },
+        { code: "pay", label: "Ngại thanh toán trực tuyến trên website thương hiệu mới", color: "var(--chart-5)" }
+      ]);
+      renderBars("chartBarriers", bData.list, N, "var(--warning)", bData.totResp);
+
+      const svData = multiCount("sv", [
+        { code: "setup", label: "Giao & hỗ trợ bài trí mâm lễ tận nơi", color: "var(--chart-2)" },
+        { code: "consult", label: "Đặt lịch nhắc cúng & tư vấn nghi lễ 1-1", color: "var(--chart-1)" },
+        { code: "sub", label: "Gói đăng ký định kỳ (Subscription Rằm/Mùng 1)", color: "var(--chart-3)" },
+        { code: "none", label: "Không có nhu cầu thêm (chỉ mua lẻ set chuẩn)", color: "var(--muted-foreground)" }
+      ]);
+      renderBars("chartServices", svData.list, N, "var(--chart-2)", svData.totResp);
+
+      const aiData = multiCount("ai", [
+        { code: "vision", label: "AI phân tích ảnh bàn thờ & gợi ý sơ đồ bài trí", color: "var(--chart-1)" },
+        { code: "chat", label: "Chatbot AI 24/7 tư vấn chọn gói & giờ hoàng đạo", color: "var(--chart-3)" },
+        { code: "prayer", label: "AI tạo bài văn khấn cá nhân hóa & đọc mẫu", color: "var(--chart-4)" },
+        { code: "none", label: "Không quan tâm tính năng AI", color: "var(--muted-foreground)" }
+      ]);
+      renderBars("chartAI", aiData.list, N, "var(--chart-1)", aiData.totResp);
+
+      // WTP Bars
+      renderBars("chartWtp", countBy("wtp", [
+        "Dưới 150.000 VNĐ",
+        "Từ 150.000 – dưới 250.000 VNĐ",
+        "Từ 250.000 – 400.000 VNĐ",
+        "Trên 400.000 VNĐ"
+      ]), N, "var(--chart-2)");
+
+      // Income x WTP Matrix
+      const incList = [
+        "Dưới 3 triệu VNĐ",
+        "Từ 3 đến dưới 5 triệu VNĐ",
+        "Từ 5 đến dưới 10 triệu VNĐ",
+        "Từ 10 đến 15 triệu VNĐ",
+        "Trên 15 triệu VNĐ"
+      ];
+      document.getElementById("tbodyIncomeWtp").innerHTML = incList.map(inc => {
+        const sub = rows.filter(r => r.inc === inc);
+        const ni = sub.length;
+        if (!ni) return "";
+        const w1 = sub.filter(r => r.wtp.startsWith("Dưới 150.000")).length;
+        const w2 = sub.filter(r => r.wtp.startsWith("Từ 150.000")).length;
+        const w3 = sub.filter(r => r.wtp.startsWith("Từ 250.000")).length;
+        const w4 = sub.filter(r => r.wtp.startsWith("Trên 400.000")).length;
+        return `
+          <tr>
+            <td class="py-2 pr-2 font-sans font-medium">${inc}</td>
+            <td class="py-2 px-2 text-right font-semibold">${ni}</td>
+            <td class="py-2 px-2 text-right">${w1} (${fmtPct(w1, ni)})</td>
+            <td class="py-2 px-2 text-right font-semibold" style="color:var(--chart-2)">${w2} (${fmtPct(w2, ni)})</td>
+            <td class="py-2 px-2 text-right font-semibold" style="color:var(--chart-1)">${w3} (${fmtPct(w3, ni)})</td>
+            <td class="py-2 pl-2 text-right">${w4} (${fmtPct(w4, ni)})</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPLS() {
+      const d = PLS_RESULTS[currentPlsMode];
+
+      // SVG Path Model (all text >= 12px)
+      const h = d.hypotheses;
+      document.getElementById("plsSvgContainer").innerHTML = `
+        <svg viewBox="0 0 460 290" class="w-full min-w-[360px] h-auto">
+          <defs>
+            <marker id="arrowOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+            </marker>
+            <marker id="arrowNs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+            </marker>
+          </defs>
+
+          <!-- Exogenous Nodes -->
+          <rect x="10" y="18" width="145" height="48" rx="10" fill="var(--background)" stroke="var(--success)" stroke-width="2" />
+          <text x="82" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">WSQ (Web &amp; AI)</text>
+          <text x="82" y="55" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">AVE = ${d.reliability[0].ave}</text>
+
+          <rect x="10" y="86" width="145" height="48" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="82" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">PAR (4 Mùa lễ)</text>
+          <text x="82" y="123" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">AVE = ${d.reliability[1].ave}</text>
+
+          <rect x="10" y="154" width="145" height="48" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="82" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">PSS (Bày trí)</text>
+          <text x="82" y="191" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">AVE = ${d.reliability[2].ave}</text>
+
+          <rect x="10" y="222" width="145" height="48" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="82" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">PRV (Giá trị)</text>
+          <text x="82" y="259" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">AVE = ${d.reliability[3].ave}</text>
+
+          <!-- Paths -->
+          <line x1="156" y1="42" x2="305" y2="122" stroke="var(--success)" stroke-width="2.6" marker-end="url(#arrowOk)" />
+          <text x="232" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">β=${h[0].b} (p=${h[0].p})*</text>
+
+          <line x1="156" y1="110" x2="305" y2="136" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrowNs)" />
+          <text x="230" y="117" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">β=${h[1].b} (ns)</text>
+
+          <line x1="156" y1="178" x2="305" y2="152" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrowNs)" />
+          <text x="230" y="182" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">β=${h[2].b} (ns)</text>
+
+          <line x1="156" y1="246" x2="305" y2="168" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrowNs)" />
+          <text x="235" y="228" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">β=${h[3].b} (ns)</text>
+
+          <!-- Endogenous PI Circle/Box -->
+          <rect x="310" y="98" width="140" height="94" rx="14" fill="var(--background)" stroke="var(--primary)" stroke-width="2.5" />
+          <text x="380" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="var(--foreground)">PI (Ý định mua)</text>
+          <text x="380" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="var(--primary)">R² = ${d.r2}</text>
+          <text x="380" y="164" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">R² hiệu chỉnh: ${d.r2Adj}</text>
+          <text x="380" y="181" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Q² (D=7) = ${d.q2}</text>
+        </svg>
+      `;
+
+      document.getElementById("plsModelFoot").textContent = `${d.label}: Mô hình giải thích ${d.r2} (tức ${(parseFloat(d.r2.replace(",","."))*100).toFixed(1).replace(".",",")}%) phương sai Ý định mua (PI) và đạt năng lực dự báo ngoài mẫu mạnh (Q² = ${d.q2} > 0,35).`;
+      document.getElementById("plsBivariateNote").textContent = d.bivariate;
+
+      document.getElementById("tbodyHypotheses").innerHTML = d.hypotheses.map(r => `
+        <tr>
+          <td class="py-2 pr-2 font-sans"><div class="font-semibold">${r.h}</div><div class="text-[var(--muted-foreground)]">${r.name}</div></td>
+          <td class="py-2 px-2 text-right font-semibold">${r.b}</td>
+          <td class="py-2 px-2 text-right">${r.t}</td>
+          <td class="py-2 px-2 text-right font-semibold" style="color:${r.ok ? 'var(--success)' : 'var(--muted-foreground)'}">${r.p}</td>
+          <td class="py-2 px-2 text-right">${r.ci}</td>
+          <td class="py-2 px-2 text-right">${r.vif}</td>
+          <td class="py-2 pl-2 text-right font-sans font-semibold" style="color:${r.ok ? 'var(--success)' : 'var(--muted-foreground)'}">${r.ok ? 'Chấp nhận' : 'Không trực tiếp'}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("tbodyReliability").innerHTML = d.reliability.map(r => `
+        <tr>
+          <td class="py-2 pr-2 font-sans font-semibold">${r.c}</td>
+          <td class="py-2 px-2 text-right">${r.load}</td>
+          <td class="py-2 px-2 text-right">${r.a}</td>
+          <td class="py-2 px-2 text-right">${r.ra}</td>
+          <td class="py-2 px-2 text-right font-semibold" style="color:var(--success)">${r.rc}</td>
+          <td class="py-2 pl-2 text-right font-semibold" style="color:var(--chart-2)">${r.ave}</td>
+        </tr>
+      `).join("");
+
+      const mat = currentDiscMode === "fl" ? d.fl : d.htmt;
+      document.getElementById("tbodyDiscriminant").innerHTML = mat.map(row => `
+        <tr>
+          <td class="py-2 pr-2 font-sans font-semibold">${row[0]}</td>
+          ${row.slice(1).map(cell => {
+            const isDiag = cell.startsWith("[");
+            const isHigh = cell.endsWith("*");
+            const style = isDiag ? "font-weight:700; color:var(--primary)" : (isHigh ? "font-weight:700; color:var(--warning)" : "");
+            return `<td class="py-2 px-2 text-right" style="${style}">${cell}</td>`;
+          }).join("")}
+        </tr>
+      `).join("");
+    }
+
+    // Event bindings
+    ["fDataset", "fLiving", "fIncome", "fRole", "fGender"].forEach(id => {
+      document.getElementById(id).addEventListener("change", updateDashboard);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("fDataset").value = "clean";
+      document.getElementById("fLiving").value = "ALL";
+      document.getElementById("fIncome").value = "ALL";
+      document.getElementById("fRole").value = "ALL";
+      document.getElementById("fGender").value = "ALL";
+      updateDashboard();
+    });
+
+    document.getElementById("toggleFiltersBtn").addEventListener("click", () => {
+      document.getElementById("slicerPanel").classList.toggle("hidden");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
+        document.getElementById(target).classList.remove("hidden");
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = "tab-btn px-3.5 py-2 rounded-t-lg bg-[var(--card)] text-[var(--muted-foreground)] border border-b-0 border-[var(--border)]";
+        });
+        btn.className = "tab-btn px-3.5 py-2 rounded-t-lg bg-[var(--primary)] text-[var(--primary-foreground)]";
+      });
+    });
+
+    document.getElementById("plsBtn53").addEventListener("click", () => {
+      currentPlsMode = "n53";
+      document.getElementById("plsBtn53").className = "px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold";
+      document.getElementById("plsBtn70").className = "px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium";
+      renderPLS();
+    });
+
+    document.getElementById("plsBtn70").addEventListener("click", () => {
+      currentPlsMode = "n70";
+      document.getElementById("plsBtn70").className = "px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold";
+      document.getElementById("plsBtn53").className = "px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] font-medium";
+      renderPLS();
+    });
+
+    document.getElementById("discBtnFL").addEventListener("click", () => {
+      currentDiscMode = "fl";
+      document.getElementById("discBtnFL").className = "px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium";
+      document.getElementById("discBtnHTMT").className = "px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]";
+      renderPLS();
+    });
+
+    document.getElementById("discBtnHTMT").addEventListener("click", () => {
+      currentDiscMode = "htmt";
+      document.getElementById("discBtnHTMT").className = "px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium";
+      document.getElementById("discBtnFL").className = "px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]";
+      renderPLS();
+    });
+
+    updateDashboard();
+    renderPLS();
+  </script>
+</body>
+</html>
+

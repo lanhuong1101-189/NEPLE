@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if (window.self !== window.top) {
+      document.documentElement.style.display = 'none';
+      try { window.top.location = window.self.location; } catch (e) {}
+    }
+  </script>
   <title>NEPLE Internal CMS — Cổng Quản Trị Nội Bộ (Chỉ Dành Cho Nhân Viên)</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/png" href="logo.png?v=2" />
@@ -605,6 +611,15 @@
         return Number(amount || 0).toLocaleString('vi-VN') + 'đ';
       },
 
+      escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
       fillDemoAccount(email, password) {
         document.getElementById('login-email').value = email;
         document.getElementById('login-password').value = password;
@@ -806,37 +821,40 @@
                 <tbody class="divide-y divide-[#ae9984]/30">
                   ${this.state.orders
                     .map(
-                      o => `
+                      o => {
+                        const e = s => this.escapeHtml(s);
+                        return `
                     <tr class="hover:bg-[#f4efe6]/70">
                       <td class="p-3.5 font-bold text-[#0d2931]">
-                        ${o.id}
-                        <div class="text-[11px] font-normal text-[#0d2931]/60">${o.createdAt}</div>
+                        ${e(o.id)}
+                        <div class="text-[11px] font-normal text-[#0d2931]/60">${e(o.createdAt)}</div>
                       </td>
                       <td class="p-3.5">
-                        <div class="font-bold text-[#0d2931]">${o.customerName}</div>
-                        <div class="text-xs text-[#691727] font-semibold">${o.phone}</div>
-                        <div class="text-xs text-[#0d2931]/70 max-w-xs truncate">${o.address}</div>
+                        <div class="font-bold text-[#0d2931]">${e(o.customerName)}</div>
+                        <div class="text-xs text-[#691727] font-semibold">${e(o.phone)}</div>
+                        <div class="text-xs text-[#0d2931]/70 max-w-xs truncate">${e(o.address)}</div>
                       </td>
                       <td class="p-3.5">
-                        ${(o.items || []).map(i => `<div>• ${i.name} (x${i.qty})</div>`).join('')}
+                        ${(o.items || []).map(i => `<div>• ${e(i.name)} (x${Number(i.qty || 1)})</div>`).join('')}
                       </td>
                       <td class="p-3.5">
                         <div class="font-extrabold text-[#a94025]">${this.formatVND(o.total)}</div>
-                        <div class="text-[11px] text-[#0d2931]/70">${o.paymentLabel}</div>
+                        <div class="text-[11px] text-[#0d2931]/70">${e(o.paymentLabel)}</div>
                         <div class="text-[11px] text-[#72826f] mt-0.5">
-                          Ship: <strong>${o.shippingLabel || (o.shippingFee ? this.formatVND(o.shippingFee) : 'Miễn phí')}</strong>
+                          Ship: <strong>${e(o.shippingLabel || (o.shippingFee ? this.formatVND(o.shippingFee) : 'Miễn phí'))}</strong>
                         </div>
                       </td>
                       <td class="p-3.5">
-                        <select onchange="AdminPortal.updateOrderStatus('${o.id}', this.value)"
+                        <select data-order-id="${e(o.id)}" onchange="AdminPortal.updateOrderStatus(this.dataset.orderId, this.value)"
                           class="px-3 py-1.5 rounded-lg bg-white border border-[#ae9984] text-xs font-bold text-[#0d2931]">
                           ${stages
-                            .map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`)
+                            .map(st => `<option value="${e(st)}" ${o.status === st ? 'selected' : ''}>${e(st)}</option>`)
                             .join('')}
                         </select>
                       </td>
                     </tr>
-                  `
+                  `;
+                      }
                     )
                     .join('')}
                 </tbody>
@@ -1203,14 +1221,14 @@
 
                       return `
                         <tr class="hover:bg-[#faf7f2] transition">
-                          <td class="p-2.5 font-mono text-[11px] text-[#0d2931]/75 whitespace-nowrap">${l.time}</td>
+                          <td class="p-2.5 font-mono text-[11px] text-[#0d2931]/75 whitespace-nowrap">${this.escapeHtml(l.time)}</td>
                           <td class="p-2.5 whitespace-nowrap">${typeBadge}</td>
-                          <td class="p-2.5 font-bold text-[#0d2931] whitespace-nowrap">${l.skuName}</td>
+                          <td class="p-2.5 font-bold text-[#0d2931] whitespace-nowrap">${this.escapeHtml(l.skuName)}</td>
                           <td class="p-2.5 text-center whitespace-nowrap">${qtyDisplay}</td>
                           <td class="p-2.5 text-right font-medium text-[#691727] whitespace-nowrap">${l.costPrice ? this.formatVND(l.costPrice) : '—'}</td>
                           <td class="p-2.5 text-right font-extrabold text-[#0d2931] whitespace-nowrap">${l.totalCost ? this.formatVND(l.totalCost) : '—'}</td>
-                          <td class="p-2.5 text-[#0d2931]/80 max-w-xs truncate">${l.note || ''}</td>
-                          <td class="p-2.5 text-[11px] text-[#72826f] font-semibold whitespace-nowrap">${l.actor || 'Hệ thống'}</td>
+                          <td class="p-2.5 text-[#0d2931]/80 max-w-xs truncate">${this.escapeHtml(l.note || '')}</td>
+                          <td class="p-2.5 text-[11px] text-[#72826f] font-semibold whitespace-nowrap">${this.escapeHtml(l.actor || 'Hệ thống')}</td>
                         </tr>
                       `;
                     }).join('')}

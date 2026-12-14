@@ -1,9 +1,21 @@
-{
+﻿{
   "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/cam-nang", "destination": "/index.html#cam-nang" },
     { "source": "/tra-cuu-don-hang", "destination": "/index.html#tra-cuu" },
     { "source": "/tra-cuu", "destination": "/index.html#tra-cuu" },
-    { "source": "/admin", "destination": "/admin.html" }
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" }
   ]
 }
